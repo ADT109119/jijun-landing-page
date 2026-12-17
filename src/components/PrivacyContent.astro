@@ -1,0 +1,96 @@
+---
+import { siteConfig, getLocalizedPath, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const p = dict.privacyPage;
+const homeHref = getLocalizedPath(locale, '');
+---
+
+<main class="flex-1 pt-28 pb-16 sm:pt-32 sm:pb-20">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <a
+      href={homeHref}
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-wabi-text-secondary hover:text-wabi-primary transition-colors mb-8"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+      </svg>
+      <span>{p.backHome}</span>
+    </a>
+
+    <article class="rounded-3xl border border-wabi-border bg-wabi-surface p-6 sm:p-10 shadow-wabi-sm space-y-8">
+      <header class="space-y-3 border-b border-wabi-border pb-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-wabi-income">
+          {p.badge}
+        </p>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-wabi-primary">
+          {p.title}
+        </h1>
+        <p class="text-xs text-wabi-text-secondary">{p.lastUpdated}</p>
+        <p class="pt-2 text-sm sm:text-base leading-relaxed text-wabi-text-primary">
+          {p.intro}
+        </p>
+      </header>
+
+      <div class="space-y-8">
+        {p.sections.map((section) => (
+          <section class="space-y-3">
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-wabi-primary">
+              {section.heading}
+            </h2>
+            {section.paragraphs.map((paragraph) => (
+              <p class="text-sm sm:text-[15px] leading-relaxed text-wabi-text-primary/90">
+                {paragraph}
+              </p>
+            ))}
+            {section.bullets && (
+              <ul class="space-y-2.5 pt-1 pl-1">
+                {section.bullets.map((bullet) => (
+                  <li class="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-wabi-text-primary/90">
+                    <span class="mt-2 h-1.5 w-1.5 rounded-full bg-wabi-income shrink-0"></span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <!-- Contact Section -->
+        <section class="space-y-3 rounded-2xl border border-wabi-border bg-wabi-paper p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-wabi-primary">{p.contactHeading}</h2>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-wabi-text-secondary">
+            {p.contactIntro}
+          </p>
+          <ul class="space-y-2 text-sm pt-1">
+            {siteConfig.contactEmail && (
+              <li>
+                <span class="font-medium text-wabi-text-primary">{p.contactEmailPrefix}</span>
+                <a href={`mailto:${siteConfig.contactEmail}`} class="text-wabi-primary font-semibold underline hover:text-wabi-income break-all">
+                  {siteConfig.contactEmail}
+                </a>
+              </li>
+            )}
+            <li>
+              <span class="font-medium text-wabi-text-primary">{p.contactGithubPrefix}</span>
+              <a
+                href={siteConfig.links.githubIssues}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-wabi-primary font-semibold underline hover:text-wabi-income break-all"
+              >
+                {siteConfig.links.githubIssues}
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </article>
+  </div>
+</main>

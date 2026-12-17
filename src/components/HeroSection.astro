@@ -1,0 +1,280 @@
+---
+import { siteConfig, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+import StoreCtaGroup from './StoreCtaGroup.astro';
+import PhoneFrame from './PhoneFrame.astro';
+import HeroThreeCanvas from './HeroThreeCanvas.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const slides = dict.hero.slides;
+---
+
+<section class="wabi-hero-wash relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-24">
+  <!-- Bespoke Wabi-sabi watercolor & washi Hero background illustration -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+    <img
+      src="/hero-bg.jpg"
+      alt=""
+      width="1408"
+      height="768"
+      decoding="async"
+      fetchpriority="high"
+      class="h-full w-full object-cover object-right-bottom opacity-80 scale-[1.02] select-none"
+    />
+    <!-- Seamless left readability veil & bottom dissolution into #F7F7F2 -->
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(90deg, rgba(247,247,242,0.88) 0%, rgba(247,247,242,0.52) 44%, rgba(247,247,242,0.12) 100%), linear-gradient(180deg, rgba(247,247,242,0.45) 0%, rgba(247,247,242,0) 22%, rgba(247,247,242,0) 76%, #F7F7F2 100%);"
+    ></div>
+  </div>
+
+  <!-- Interactive Three.js WebGL Komorebi sunlit bokeh & fine gold-dust ambient canvas -->
+  <HeroThreeCanvas />
+
+  <!-- Subtle Japanese dot matrix wash -->
+  <div aria-hidden="true" class="wabi-hero-dots pointer-events-none absolute inset-0 opacity-20"></div>
+
+  <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <!-- Left Editorial Copy Column -->
+      <div class="lg:col-span-6 space-y-6 reveal">
+        <!-- Eyebrow with sage ring + version -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-wabi-sage-accent">
+            <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/40 bg-white/70 text-[10px]">✦</span>
+            <span>{dict.hero.eyebrow}</span>
+          </span>
+          <span class="inline-flex items-center rounded-full border border-wabi-border bg-white/85 px-2.5 py-0.5 text-[11px] font-medium text-wabi-text-secondary">
+            {dict.hero.versionLabel} v{siteConfig.version}
+          </span>
+        </div>
+
+        <!-- Editorial Serif Headline with warm golden hand-drawn underline -->
+        <h1 class="font-serif text-[2.15rem] sm:text-[2.75rem] lg:text-[3rem] font-bold tracking-tight text-wabi-primary leading-[1.24]">
+          <span class="block">{dict.hero.headlineLine1}</span>
+          <span class="block mt-1">
+            {dict.hero.headlineLine2Prefix}<span class="headline-accent">{dict.hero.headlineLine2Accent}</span>{dict.hero.headlineLine2Suffix}
+          </span>
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="max-w-xl text-sm sm:text-base lg:text-[17px] leading-[1.9] text-wabi-text-secondary">
+          {dict.hero.subheadline}
+        </p>
+
+        <!-- Primary PWA + Configurable Google Play CTA Group -->
+        <div class="pt-1">
+          <StoreCtaGroup locale={locale} align="left" showHint={true} />
+        </div>
+
+        <!-- Essence Promises -->
+        <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs sm:text-sm text-wabi-text-secondary">
+          {dict.hero.promises.map((promise) => (
+            <li class="inline-flex items-center gap-2">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-wabi-income/20 text-wabi-sage-accent shrink-0">
+                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                </svg>
+              </span>
+              <span class="font-medium text-wabi-text-primary">{promise}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Right 3D Interactive Phone Stage -->
+      <div class="lg:col-span-6 flex flex-col items-center reveal reveal-delay">
+        <div
+          id="hero-stage"
+          class="relative w-full max-w-[440px] flex flex-col items-center justify-center pt-4 pb-2"
+          style="perspective: 1100px;"
+        >
+          <!-- Soft circular sage halo backdrop with gentle scroll parallax -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[53%]"
+          >
+            <div
+              data-parallax="-0.12"
+              class="hero-sage-halo parallax-item h-[320px] w-[320px] sm:h-[380px] sm:w-[380px] rounded-full"
+            ></div>
+          </div>
+
+          <!-- 3D Pointer Tilt Container -->
+          <div id="hero-tilt-wrap" class="relative z-10 transition-transform duration-200 ease-out will-change-transform">
+            <!-- Top-left floating annotation card (ambient float + scroll parallax) -->
+            <div
+              data-parallax="-0.08"
+              class="wabi-float-a hidden sm:flex items-center gap-2.5 absolute -left-16 md:-left-20 top-14 z-30 max-w-[205px] rounded-2xl border border-white/95 bg-white/92 backdrop-blur-md px-3.5 py-2.5 shadow-wabi-float"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-wabi-sage-soft text-wabi-sage-accent text-sm font-bold shrink-0">↗</span>
+              <div class="leading-tight">
+                <span id="hero-float-top-kicker" class="block text-[10px] font-semibold tracking-wider text-wabi-text-secondary">
+                  {slides[0].topKicker}
+                </span>
+                <strong id="hero-float-top-title" class="block text-xs font-bold text-wabi-primary mt-0.5">
+                  {slides[0].topTitle}
+                </strong>
+              </div>
+            </div>
+
+            <!-- Phone Slide Stack (crossfade between 3 screens, each auto-detecting real screenshots) -->
+            <div class="relative w-[264px] sm:w-[286px]">
+              {slides.map((slide, idx) => (
+                <div
+                  data-hero-slide={idx}
+                  data-top-kicker={slide.topKicker}
+                  data-top-title={slide.topTitle}
+                  data-bottom-kicker={slide.bottomKicker}
+                  data-bottom-title={slide.bottomTitle}
+                  class:list={[
+                    'transition-all duration-500',
+                    idx === 0
+                      ? 'relative opacity-100 scale-100 z-10'
+                      : 'absolute inset-0 opacity-0 scale-[0.98] pointer-events-none z-0',
+                  ]}
+                >
+                  <PhoneFrame slotId={slide.slotId} locale={locale} size="hero" eager={idx === 0} showCaption={false} />
+                </div>
+              ))}
+            </div>
+
+            <!-- Bottom-right floating annotation card (ambient float + opposite scroll parallax) -->
+            <div
+              data-parallax="0.08"
+              class="wabi-float-b hidden sm:flex items-center gap-2.5 absolute -right-14 md:-right-20 bottom-14 z-30 max-w-[205px] rounded-2xl border border-white/95 bg-white/92 backdrop-blur-md px-3.5 py-2.5 shadow-wabi-float"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-wabi-sand-soft text-wabi-accent-deep text-sm font-bold shrink-0">✓</span>
+              <div class="leading-tight">
+                <span id="hero-float-bottom-kicker" class="block text-[10px] font-semibold tracking-wider text-wabi-text-secondary">
+                  {slides[0].bottomKicker}
+                </span>
+                <strong id="hero-float-bottom-title" class="block text-xs font-bold text-wabi-primary mt-0.5">
+                  {slides[0].bottomTitle}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Screen Switcher Pill -->
+          <div
+            role="tablist"
+            aria-label="Hero Preview Screens"
+            class="relative z-20 mt-6 inline-flex items-center gap-1 rounded-full border border-wabi-border bg-white/90 backdrop-blur-md p-1 shadow-wabi-sm"
+          >
+            {slides.map((slide, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-hero-tab={idx}
+                class:list={[
+                  'rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                  idx === 0
+                    ? 'bg-wabi-primary text-white shadow-sm'
+                    : 'text-wabi-text-secondary hover:text-wabi-primary',
+                ]}
+              >
+                {slide.tabLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p class="mt-3 max-w-xs text-center text-xs text-wabi-text-secondary leading-relaxed">
+          {dict.hero.slotCaption}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var stage = document.getElementById('hero-stage');
+    var tiltWrap = document.getElementById('hero-tilt-wrap');
+    var slides = Array.prototype.slice.call(document.querySelectorAll('[data-hero-slide]'));
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-hero-tab]'));
+    var topKicker = document.getElementById('hero-float-top-kicker');
+    var topTitle = document.getElementById('hero-float-top-title');
+    var bottomKicker = document.getElementById('hero-float-bottom-kicker');
+    var bottomTitle = document.getElementById('hero-float-bottom-title');
+
+    if (!slides.length) return;
+
+    var activeIdx = 0;
+    var autoTimer = null;
+
+    var setSlide = function (index, userAction) {
+      activeIdx = index;
+      slides.forEach(function (el, i) {
+        var active = i === index;
+        el.classList.toggle('relative', active);
+        el.classList.toggle('absolute', !active);
+        el.classList.toggle('inset-0', !active);
+        el.classList.toggle('opacity-100', active);
+        el.classList.toggle('opacity-0', !active);
+        el.classList.toggle('scale-100', active);
+        el.classList.toggle('scale-[0.98]', !active);
+        el.classList.toggle('pointer-events-none', !active);
+        el.classList.toggle('z-10', active);
+        el.classList.toggle('z-0', !active);
+      });
+      tabs.forEach(function (btn, i) {
+        var active = i === index;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('bg-wabi-primary', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('hover:text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-wabi-text-secondary', !active);
+        btn.classList.toggle('hover:text-wabi-primary', !active);
+      });
+
+      var current = slides[index];
+      if (current) {
+        if (topKicker) topKicker.textContent = current.getAttribute('data-top-kicker') || '';
+        if (topTitle) topTitle.textContent = current.getAttribute('data-top-title') || '';
+        if (bottomKicker) bottomKicker.textContent = current.getAttribute('data-bottom-kicker') || '';
+        if (bottomTitle) bottomTitle.textContent = current.getAttribute('data-bottom-title') || '';
+      }
+
+      if (userAction && autoTimer) {
+        window.clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    tabs.forEach(function (btn, idx) {
+      btn.addEventListener('click', function () {
+        setSlide(idx, true);
+      });
+    });
+
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      autoTimer = window.setInterval(function () {
+        setSlide((activeIdx + 1) % slides.length, false);
+      }, 4800);
+    }
+
+    var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (stage && tiltWrap && canHover && !reduceMotion) {
+      stage.addEventListener('pointermove', function (e) {
+        var rect = stage.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        tiltWrap.style.transform =
+          'rotateY(' + (nx * 8).toFixed(2) + 'deg) rotateX(' + (-ny * 6).toFixed(2) + 'deg)';
+      });
+      stage.addEventListener('pointerleave', function () {
+        tiltWrap.style.transform = '';
+      });
+    }
+  })();
+</script>

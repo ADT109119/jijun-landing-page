@@ -1,0 +1,414 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { getLocalizedDocPath, type Locale } from '../config/site';
+import { screenshotSlots, themeSlotIds, type ScreenshotSlotId } from '../config/screenshots';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.ecosystem;
+const isZh = locale === 'zh-TW';
+const themesDocHref = getLocalizedDocPath(locale, 'themes');
+const pluginsDocHref = getLocalizedDocPath(locale, 'plugins');
+
+function resolveThemeImage(slotId: ScreenshotSlotId): string | null {
+  const slot = screenshotSlots[slotId];
+  const screenshotsDir = path.join(process.cwd(), 'public', 'screenshots');
+  const baseName = slot.filename.replace(/\.[^.]+$/, '');
+  const exts = ['.png', '.webp', '.jpg', '.jpeg'];
+  const candidates = [
+    ...exts.map((ext) => `${baseName}.${locale === 'en' ? 'en' : 'zh'}${ext}`),
+    slot.filename,
+    ...exts.map((ext) => `${baseName}${ext}`),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(path.join(screenshotsDir, candidate))) {
+      return `/screenshots/${candidate}`;
+    }
+  }
+  return null;
+}
+
+const themes = themeSlotIds.map((id) => {
+  const slot = screenshotSlots[id];
+  return {
+    id,
+    filename: slot.filename,
+    label: isZh ? slot.label.zh : slot.label.en,
+    description: slot.description ? (isZh ? slot.description.zh : slot.description.en) : '',
+    palette: slot.palette!,
+    imageSrc: resolveThemeImage(id),
+  };
+});
+---
+
+<section id="ecosystem" class="py-20 sm:py-28 bg-wabi-surface border-b border-wabi-border/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-24">
+    <!-- Section Editorial Split Header -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal">
+      <div class="space-y-3 max-w-2xl">
+        <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+          <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/35 text-[10px]">02</span>
+          <span>{section.eyebrow}</span>
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-wabi-primary leading-[1.3]">
+          <span>{section.titleLine1}</span>
+          <em class="not-italic text-wabi-sage-accent">{section.titleAccent}</em>
+        </h2>
+      </div>
+      <p class="max-w-md text-sm sm:text-[15px] text-wabi-text-secondary leading-relaxed lg:pb-1">
+        {section.subtitle}
+      </p>
+    </div>
+
+    <!-- Part 1: Left 6 Official Themes List + Right Single Large Live-Switching Phone -->
+    <div class="space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-wabi-border pb-5 reveal">
+        <div class="space-y-1.5 max-w-2xl">
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-wabi-primary">
+            {section.themesTitle}
+          </h3>
+          <p class="text-sm text-wabi-text-secondary leading-relaxed">
+            {section.themesSubtitle}
+          </p>
+        </div>
+        <a
+          href={themesDocHref}
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-wabi-primary border-b border-wabi-sage-accent/50 pb-0.5 hover:text-wabi-sage-accent transition-colors shrink-0"
+        >
+          <span>{section.themeDevLinkText}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left: 6 Clickable Theme Cards -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5" data-stagger="60" role="tablist" aria-label="Official Themes">
+          {themes.map((theme, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-theme-btn={theme.id}
+              class:list={[
+                'reveal theme-selector-btn text-left rounded-2xl border p-4 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 hover:-translate-y-0.5',
+                idx === 0
+                  ? 'border-wabi-primary bg-wabi-sage-soft/55 shadow-wabi-sm ring-1 ring-wabi-primary/15'
+                  : 'border-wabi-border bg-wabi-paper hover:border-wabi-primary/35 hover:bg-white',
+              ]}
+            >
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-serif text-base font-bold text-wabi-primary leading-snug">
+                  {theme.label}
+                </span>
+                <div class="flex items-center gap-1 shrink-0 pt-0.5" aria-hidden="true">
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/15" style={`background-color:${theme.palette.bg}`}></span>
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/15" style={`background-color:${theme.palette.primary}`}></span>
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black/15" style={`background-color:${theme.palette.accent}`}></span>
+                </div>
+              </div>
+              <p class="text-xs leading-relaxed text-wabi-text-secondary">
+                {theme.description}
+              </p>
+            </button>
+          ))}
+        </div>
+
+        <!-- Right: Single Large Interactive Live-Switching Phone -->
+        <div class="lg:col-span-5 flex flex-col items-center reveal reveal-delay">
+          <div class="relative w-[274px] sm:w-[294px] select-none">
+            <div aria-hidden="true" class="pointer-events-none absolute -inset-5 rounded-[3.2rem] bg-gradient-to-br from-wabi-sage-soft/80 via-transparent to-wabi-sand-soft/80 blur-2xl"></div>
+
+            <div class="relative rounded-[2.5rem] bg-[#223335] p-[10px] shadow-wabi-phone ring-1 ring-black/10">
+              <span aria-hidden="true" class="absolute -right-[2px] top-24 h-12 w-[3px] rounded-r bg-[#354B4E]"></span>
+              <span aria-hidden="true" class="absolute -left-[2px] top-20 h-8 w-[3px] rounded-l bg-[#354B4E]"></span>
+
+              <div class="relative overflow-hidden aspect-[9/19.2] w-full rounded-[1.95rem]">
+                <!-- Top speaker pill -->
+                <div class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center">
+                  <span class="h-3.5 w-16 rounded-full bg-[#152021]/90 ring-1 ring-white/10"></span>
+                </div>
+
+                {themes.map((theme, idx) => (
+                  <div
+                    data-theme-panel={theme.id}
+                    class:list={[
+                      'absolute inset-0 transition-opacity duration-200',
+                      idx === 0 ? 'opacity-100 visible z-10' : 'opacity-0 invisible pointer-events-none z-0',
+                    ]}
+                    style={`background-color:${theme.palette.bg}; color:${theme.palette.text};`}
+                  >
+                    {theme.imageSrc ? (
+                      <img
+                        src={theme.imageSrc}
+                        alt={theme.label}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div class="flex h-full w-full flex-col justify-between pt-8 pb-3.5 px-4 text-left">
+                        <!-- Status bar -->
+                        <div class="flex items-center justify-between text-[10px] font-semibold opacity-70 px-0.5">
+                          <span>09:41</span>
+                          <span>100%</span>
+                        </div>
+
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mt-1.5">
+                          <span class="text-xs font-bold" style={`color:${theme.palette.primary};`}>2026 / 12 ▾</span>
+                          <span
+                            class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold border"
+                            style={`background-color:${theme.palette.surface}; border-color:${theme.palette.border}; color:${theme.palette.primary};`}
+                          >
+                            {theme.label.split(/[ （(]/)[0]}
+                          </span>
+                        </div>
+
+                        <!-- Balance Card -->
+                        <div
+                          class="rounded-2xl p-4 text-center border mt-2"
+                          style={`background-color:${theme.palette.surface}; border-color:${theme.palette.border};`}
+                        >
+                          <p class="text-[10px]" style={`color:${theme.palette.textMuted};`}>
+                            {isZh ? '本月結餘' : 'Monthly Balance'}
+                          </p>
+                          <p class="text-2xl font-bold tracking-tight mt-0.5" style={`color:${theme.palette.primary};`}>
+                            $32,480
+                          </p>
+                          <div class="mt-3 pt-2.5 border-t grid grid-cols-2 gap-2 text-xs font-semibold" style={`border-color:${theme.palette.border};`}>
+                            <div>
+                              <span class="block text-[9px] font-normal" style={`color:${theme.palette.textMuted};`}>{isZh ? '總收入' : 'Income'}</span>
+                              <span style={`color:${theme.palette.income};`}>+$52,000</span>
+                            </div>
+                            <div>
+                              <span class="block text-[9px] font-normal" style={`color:${theme.palette.textMuted};`}>{isZh ? '總支出' : 'Expense'}</span>
+                              <span style={`color:${theme.palette.expense};`}>-$19,520</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Records Preview -->
+                        <div class="space-y-2 my-auto py-2">
+                          {[
+                            { name: isZh ? '飲食 · 日常午餐與咖啡' : 'Food · Lunch & Coffee', val: '-$210', isInc: false },
+                            { name: isZh ? '交通 · 通勤月票' : 'Transit · Monthly Pass', val: '-$1,200', isInc: false },
+                            { name: isZh ? '薪資 · 本月入帳' : 'Salary · Payroll', val: '+$52,000', isInc: true },
+                          ].map((tx) => (
+                            <div
+                              class="flex items-center justify-between rounded-xl px-3 py-2.5 text-[11px] border"
+                              style={`background-color:${theme.palette.surface}; border-color:${theme.palette.border};`}
+                            >
+                              <span class="truncate pr-2 font-medium">{tx.name}</span>
+                              <strong class="font-mono shrink-0" style={`color:${tx.isInc ? theme.palette.income : theme.palette.expense};`}>
+                                {tx.val}
+                              </strong>
+                            </div>
+                          ))}
+                        </div>
+
+                        <!-- Bottom Nav with Authentic Theme FAB (Sakura gets custom 5-petal SVG!) -->
+                        <div
+                          class="pt-2.5 flex items-center justify-around border-t text-[9px]"
+                          style={`border-color:${theme.palette.border}; color:${theme.palette.textMuted};`}
+                        >
+                          <span class="font-bold" style={`color:${theme.palette.primary};`}>{isZh ? '首頁' : 'Home'}</span>
+                          <span>{isZh ? '明細' : 'List'}</span>
+                          <span
+                            class="-mt-5 flex h-10 w-10 items-center justify-center rounded-full shadow-md"
+                            style={`background-color:${theme.palette.accent}; color:${theme.palette.isDark ? '#0D0D19' : '#FFFFFF'};`}
+                            aria-hidden="true"
+                          >
+                            {theme.id === 'themeSakura' ? (
+                              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+                                <g transform="translate(12 12)">
+                                  <path d="M0 0 C -2 -2, -4 -6, -2 -9 L 0 -7 L 2 -9 C 4 -6, 2 -2, 0 0" transform="rotate(0)" />
+                                  <path d="M0 0 C -2 -2, -4 -6, -2 -9 L 0 -7 L 2 -9 C 4 -6, 2 -2, 0 0" transform="rotate(72)" />
+                                  <path d="M0 0 C -2 -2, -4 -6, -2 -9 L 0 -7 L 2 -9 C 4 -6, 2 -2, 0 0" transform="rotate(144)" />
+                                  <path d="M0 0 C -2 -2, -4 -6, -2 -9 L 0 -7 L 2 -9 C 4 -6, 2 -2, 0 0" transform="rotate(216)" />
+                                  <path d="M0 0 C -2 -2, -4 -6, -2 -9 L 0 -7 L 2 -9 C 4 -6, 2 -2, 0 0" transform="rotate(288)" />
+                                  <circle r="1.5" fill="rgba(255,255,255,0.85)" />
+                                </g>
+                              </svg>
+                            ) : (
+                              <span class="text-lg font-bold leading-none">+</span>
+                            )}
+                          </span>
+                          <span>{isZh ? '統計' : 'Stats'}</span>
+                          <span>{isZh ? '設定' : 'More'}</span>
+                        </div>
+
+                        <!-- Filename Hint Chip -->
+                        <div
+                          class="mt-2 rounded-lg border border-dashed px-2 py-1 text-center text-[9px] font-mono opacity-80"
+                          style={`border-color:${theme.palette.border}; background-color:${theme.palette.surface};`}
+                        >
+                          {theme.filename}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-4 max-w-xs text-center text-xs text-wabi-text-secondary leading-relaxed">
+            {section.livePreviewHint}
+          </p>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-wabi-text-secondary">
+        {section.themeModesNote}
+      </p>
+    </div>
+
+    <!-- Part 2: Sandboxed Plugins Store with Permission Filter Pills -->
+    <div class="space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-wabi-border pb-5 reveal">
+        <div class="space-y-1.5 max-w-2xl">
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-wabi-primary">
+            {section.pluginsTitle}
+          </h3>
+          <p class="text-sm text-wabi-text-secondary leading-relaxed">
+            {section.pluginsSubtitle}
+          </p>
+        </div>
+        <a
+          href={pluginsDocHref}
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-wabi-primary border-b border-wabi-sage-accent/50 pb-0.5 hover:text-wabi-sage-accent transition-colors shrink-0"
+        >
+          <span>{section.pluginDevLinkText}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- Sandbox Permission Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2 reveal" role="group" aria-label="Filter plugins by sandbox permission">
+        {section.pluginFilters.map((filter, idx) => (
+          <button
+            type="button"
+            data-perm-filter={filter.key}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'plugin-filter-pill rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+              idx === 0
+                ? 'border-wabi-primary bg-wabi-primary text-white shadow-wabi-sm'
+                : 'border-wabi-border bg-wabi-paper text-wabi-text-secondary hover:border-wabi-primary/35 hover:text-wabi-primary',
+            ]}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- 8 Sandboxed Plugin Cards -->
+      <div id="plugin-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-stagger="55">
+        {section.plugins.map((plugin) => (
+          <article
+            data-plugin-card
+            data-perms={plugin.permissions.join(',')}
+            class="reveal rounded-2.5xl border border-wabi-border bg-wabi-paper p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-wabi-sage-accent/45 hover:bg-white hover:shadow-wabi-sm"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-serif text-base font-bold text-wabi-primary">{plugin.name}</h4>
+                <span class="rounded-full bg-wabi-sage-soft px-2.5 py-0.5 text-[11px] font-medium text-wabi-primary shrink-0">
+                  {plugin.tag}
+                </span>
+              </div>
+              <p class="text-xs sm:text-[13px] text-wabi-text-secondary leading-relaxed">
+                {plugin.description}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-wabi-border/70">
+              {plugin.permissions.map((perm) => (
+                <span class="rounded-md bg-white border border-wabi-border px-1.5 py-0.5 text-[10px] font-mono text-wabi-text-secondary">
+                  {perm}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="flex items-start sm:items-center gap-3 rounded-2xl border border-wabi-border bg-wabi-bg px-4 py-3.5 text-xs sm:text-sm text-wabi-text-secondary reveal">
+        <svg class="h-5 w-5 text-wabi-sage-accent shrink-0 mt-0.5 sm:mt-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8.7 8 9.9 4.6-1.2 8-4.9 8-9.9V7l-8-4Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" />
+        </svg>
+        <span>{section.pluginsSecurityNote}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    // 1. Live single-phone Theme Switcher
+    var themeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-theme-btn]'));
+    var themePanels = Array.prototype.slice.call(document.querySelectorAll('[data-theme-panel]'));
+
+    themeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.getAttribute('data-theme-btn');
+        themeBtns.forEach(function (b) {
+          var active = b.getAttribute('data-theme-btn') === targetId;
+          b.setAttribute('aria-selected', String(active));
+          b.classList.toggle('border-wabi-primary', active);
+          b.classList.toggle('bg-wabi-sage-soft/55', active);
+          b.classList.toggle('shadow-wabi-sm', active);
+          b.classList.toggle('ring-1', active);
+          b.classList.toggle('ring-wabi-primary/15', active);
+          b.classList.toggle('border-wabi-border', !active);
+          b.classList.toggle('bg-wabi-paper', !active);
+        });
+        themePanels.forEach(function (panel) {
+          var active = panel.getAttribute('data-theme-panel') === targetId;
+          panel.classList.toggle('opacity-100', active);
+          panel.classList.toggle('visible', active);
+          panel.classList.toggle('z-10', active);
+          panel.classList.toggle('opacity-0', !active);
+          panel.classList.toggle('invisible', !active);
+          panel.classList.toggle('pointer-events-none', !active);
+          panel.classList.toggle('z-0', !active);
+        });
+      });
+    });
+
+    // 2. Plugin Sandbox Permission Filter
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-perm-filter]'));
+    var pluginCards = Array.prototype.slice.call(document.querySelectorAll('[data-plugin-card]'));
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var perm = btn.getAttribute('data-perm-filter') || 'all';
+        filterBtns.forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('border-wabi-primary', active);
+          b.classList.toggle('bg-wabi-primary', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('hover:text-white', active);
+          b.classList.toggle('shadow-wabi-sm', active);
+          b.classList.toggle('border-wabi-border', !active);
+          b.classList.toggle('bg-wabi-paper', !active);
+          b.classList.toggle('text-wabi-text-secondary', !active);
+          b.classList.toggle('hover:text-wabi-primary', !active);
+        });
+        pluginCards.forEach(function (card) {
+          var cardPerms = (card.getAttribute('data-perms') || '').split(',');
+          var visible = perm === 'all' || cardPerms.indexOf(perm) !== -1;
+          card.classList.toggle('hidden', !visible);
+        });
+      });
+    });
+  })();
+</script>

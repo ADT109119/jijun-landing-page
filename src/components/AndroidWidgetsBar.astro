@@ -1,0 +1,90 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.androidWidgets;
+---
+
+<section id="android-widgets" class="py-20 sm:py-24 bg-wabi-surface border-b border-wabi-border/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- Phone Frame Left on Desktop -->
+      <div class="lg:col-span-5 order-2 lg:order-1 flex justify-center reveal-left">
+        <div class="relative">
+          <div aria-hidden="true" class="pointer-events-none absolute -inset-5 rounded-[3rem] bg-gradient-to-tr from-wabi-sage-soft/90 via-transparent to-wabi-sand-soft/80 blur-2xl"></div>
+          <div class="relative">
+            <PhoneFrame slotId="androidWidgets" locale={locale} size="feature" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Right -->
+      <div class="lg:col-span-7 order-1 lg:order-2 space-y-6 reveal-right">
+        <div class="space-y-3">
+          <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+            <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/35 text-[10px]">▶</span>
+            <span>{section.eyebrow}</span>
+          </p>
+          <h2 class="font-serif text-2xl sm:text-3xl lg:text-[2.35rem] font-semibold tracking-tight text-wabi-primary leading-[1.32]">
+            <span>{section.titleLine1}</span>
+            <em class="not-italic text-wabi-sage-accent">{section.titleAccent}</em>
+          </h2>
+          <p class="text-sm sm:text-base text-wabi-text-secondary leading-relaxed">
+            {section.description}
+          </p>
+        </div>
+
+        <!-- 4 Native Android Widget Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1" data-stagger="80">
+          {section.widgets.map((widget, i) => (
+            <div class="reveal group rounded-2.5xl border border-wabi-border/90 bg-wabi-paper p-5 transition-all duration-300 hover:-translate-y-1 hover:border-wabi-sage-accent/45 hover:bg-white hover:shadow-wabi-sm">
+              <div class:list={[
+                'mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors',
+                i === 0 ? 'bg-wabi-sage-soft text-wabi-sage-accent' :
+                i === 1 ? 'bg-wabi-sand-soft text-wabi-accent-deep' :
+                i === 2 ? 'bg-wabi-mist text-wabi-primary' :
+                'bg-wabi-primary/10 text-wabi-primary',
+              ]}>
+                {widget.icon === 'barcode' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M3 6v12M7 6v12M10 6v12M14 6v12M17 6v12M21 6v12" />
+                  </svg>
+                )}
+                {widget.icon === 'wallet' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 12h4" />
+                  </svg>
+                )}
+                {widget.icon === 'bolt' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                  </svg>
+                )}
+                {widget.icon === 'calendar' && (
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="17" rx="2" />
+                    <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
+                  </svg>
+                )}
+              </div>
+              <h3 class="font-serif text-base font-bold text-wabi-primary">{widget.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-wabi-text-secondary">{widget.description}</p>
+            </div>
+          ))}
+        </div>
+
+        <p class="rounded-2xl border border-wabi-border/80 bg-wabi-bg px-4 py-3 text-xs sm:text-sm text-wabi-text-secondary leading-relaxed">
+          {section.pwaNote}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

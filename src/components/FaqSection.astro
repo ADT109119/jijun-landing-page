@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.faq;
+---
+
+<section id="faq" class="py-20 sm:py-28 bg-wabi-bg border-b border-wabi-border/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <!-- Design 2 Two-Column Editorial FAQ Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <!-- Left Sticky-Feeling Heading Column -->
+      <div class="lg:col-span-4 space-y-3.5 lg:sticky lg:top-28 reveal">
+        <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+          <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/35 text-[10px]">05</span>
+          <span>{section.eyebrow}</span>
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-wabi-primary leading-[1.3]">
+          <span class="block">{section.titleLine1}</span>
+          <em class="not-italic text-wabi-sage-accent">{section.titleAccent}</em>
+        </h2>
+        <p class="text-sm text-wabi-text-secondary leading-relaxed pt-1">
+          {section.subtitle}
+        </p>
+      </div>
+
+      <!-- Right Minimal Hairline Exclusive Accordion -->
+      <div class="lg:col-span-8 divide-y divide-wabi-border border-y border-wabi-border reveal reveal-delay" id="faq-accordion">
+        {section.items.map((item, idx) => (
+          <details open={idx === 0} class="wabi-faq group py-1">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left font-semibold text-sm sm:text-base text-wabi-primary hover:text-wabi-sage-accent transition-colors">
+              <span>{item.question}</span>
+              <span class="wabi-faq-plus relative h-5 w-5 shrink-0" aria-hidden="true"></span>
+            </summary>
+            <div class="pb-5 pr-8 text-sm sm:text-[15px] leading-[1.85] text-wabi-text-secondary">
+              {item.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.getElementById('faq-accordion');
+    if (!root) return;
+    var items = Array.prototype.slice.call(root.querySelectorAll('details'));
+    items.forEach(function (item) {
+      item.addEventListener('toggle', function () {
+        if (item.open) {
+          items.forEach(function (other) {
+            if (other !== item && other.open) {
+              other.open = false;
+            }
+          });
+        }
+      });
+    });
+  })();
+</script>

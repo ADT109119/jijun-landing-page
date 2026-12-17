@@ -1,0 +1,104 @@
+---
+import { siteConfig, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  align?: 'left' | 'center';
+  showHint?: boolean;
+}
+
+const { locale, align = 'left', showHint = false } = Astro.props;
+const dict = getDictionary(locale);
+const playStatus = siteConfig.playStore.status;
+const playIsLive = playStatus === 'live';
+const playIsBeta = playStatus === 'beta';
+
+const playTitle = 'Google Play';
+
+const playSub = playIsLive
+  ? dict.cta.playStoreLiveSub
+  : playIsBeta
+    ? dict.cta.playStoreBetaSub
+    : dict.cta.playStoreComingSoonSub;
+
+const playAriaLabel = playIsLive
+  ? dict.cta.playStoreLive
+  : playIsBeta
+    ? dict.cta.playStoreBeta
+    : dict.cta.playStoreComingSoon;
+
+const alignClass = align === 'center' ? 'justify-center' : 'justify-start';
+---
+
+<div class="space-y-3">
+  <div class:list={['flex flex-wrap items-stretch gap-3', alignClass]}>
+    <!-- Primary: Web App (PWA) immediately usable -->
+    <a
+      href={siteConfig.webAppUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-full bg-wabi-primary px-6 py-3 text-sm sm:text-[15px] font-semibold text-white shadow-wabi-md hover:bg-wabi-primary-deep transition-all duration-200 hover:-translate-y-0.5"
+    >
+      <svg class="h-5 w-5 text-wabi-accent shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+      </svg>
+      <span>{dict.cta.webAppPrimary}</span>
+      <svg class="h-4 w-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
+      </svg>
+    </a>
+
+    <!-- Secondary: Official-style Black & White Google Play Store Badge (configurable in src/config/site.ts) -->
+    {playIsLive || playIsBeta ? (
+      <a
+        href={siteConfig.playStore.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={playAriaLabel}
+        class="group inline-flex min-h-[54px] items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#0B0D0F] px-5 py-2.5 text-left text-white shadow-wabi-md ring-1 ring-black/15 hover:bg-[#191C20] hover:shadow-wabi-float transition-all duration-200 hover:-translate-y-0.5"
+      >
+        <svg class="h-6 w-6 shrink-0 transition-transform duration-200 group-hover:scale-105" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M3.61 1.814 13.793 12 3.61 22.186a1.52 1.52 0 0 1-.61-1.22V3.034c0-.487.235-.937.61-1.22Z" />
+          <path fill="#34A853" d="m17.272 8.52-3.48 3.48-10.182-10.186c.426-.32 1.01-.373 1.524-.08l12.138 6.786Z" />
+          <path fill="#FBBC04" d="m20.386 10.62-3.114-1.74L13.793 12l3.48 3.48 3.113-1.74c1.08-.604 1.08-2.516 0-3.12Z" />
+          <path fill="#EA4335" d="m13.793 12 3.48 3.48-12.139 6.786c-.514.293-1.098.24-1.524-.08L13.793 12Z" />
+        </svg>
+        <span class="flex flex-col leading-none pr-0.5">
+          <span class="text-[10px] font-medium uppercase tracking-[0.06em] text-white/75 flex items-center gap-1.5">
+            {playIsBeta && <span class="inline-block h-1.5 w-1.5 rounded-full bg-wabi-income"></span>}
+            <span>{playSub}</span>
+          </span>
+          <span class="mt-1 text-[15px] sm:text-base font-semibold tracking-tight text-white">{playTitle}</span>
+        </span>
+      </a>
+    ) : (
+      <a
+        href="#android-widgets"
+        aria-label={playAriaLabel}
+        class="group inline-flex min-h-[54px] items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#0B0D0F] px-5 py-2.5 text-left text-white shadow-wabi-md ring-1 ring-black/15 hover:bg-[#191C20] hover:shadow-wabi-float transition-all duration-200 hover:-translate-y-0.5"
+      >
+        <svg class="h-6 w-6 shrink-0 transition-transform duration-200 group-hover:scale-105" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M3.61 1.814 13.793 12 3.61 22.186a1.52 1.52 0 0 1-.61-1.22V3.034c0-.487.235-.937.61-1.22Z" />
+          <path fill="#34A853" d="m17.272 8.52-3.48 3.48-10.182-10.186c.426-.32 1.01-.373 1.524-.08l12.138 6.786Z" />
+          <path fill="#FBBC04" d="m20.386 10.62-3.114-1.74L13.793 12l3.48 3.48 3.113-1.74c1.08-.604 1.08-2.516 0-3.12Z" />
+          <path fill="#EA4335" d="m13.793 12 3.48 3.48-12.139 6.786c-.514.293-1.098.24-1.524-.08L13.793 12Z" />
+        </svg>
+        <span class="flex flex-col leading-none pr-0.5">
+          <span class="text-[10px] font-medium uppercase tracking-[0.06em] text-white/75 flex items-center gap-1.5">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-wabi-accent"></span>
+            <span>{playSub}</span>
+          </span>
+          <span class="mt-1 text-[15px] sm:text-base font-semibold tracking-tight text-white">{playTitle}</span>
+        </span>
+      </a>
+    )}
+  </div>
+
+  {showHint && (
+    <p class:list={['text-xs text-wabi-text-secondary leading-relaxed', align === 'center' ? 'text-center max-w-xl mx-auto' : 'max-w-xl']}>
+      {playStatus === 'coming_soon' ? dict.cta.playStoreNotice : dict.cta.webAppHint}
+    </p>
+  )}
+</div>

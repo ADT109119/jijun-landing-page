@@ -1,0 +1,288 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.coreFeatures;
+const c = section.cards;
+const isZh = locale === 'zh-TW';
+---
+
+<section id="features" class="py-20 sm:py-28 bg-wabi-bg border-b border-wabi-border/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <!-- Editorial Split Section Heading (Design 2 rhythm) -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14 reveal">
+      <div class="space-y-3 max-w-2xl">
+        <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+          <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/35 text-[10px]">01</span>
+          <span>{section.eyebrow}</span>
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-wabi-primary leading-[1.3]">
+          <span class="block">{section.titleLine1}</span>
+          <em class="not-italic text-wabi-sage-accent">{section.titleAccent}</em>
+        </h2>
+      </div>
+      <p class="max-w-md text-sm sm:text-[15px] text-wabi-text-secondary leading-relaxed lg:pb-1">
+        {section.subtitle}
+      </p>
+    </div>
+
+    <!-- Row 1: Asymmetric 3-Card Bento Grid (Left spans 2 rows, Right stacks 2 editorial visual cards) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
+      <!-- Card 01: Main Tall Card (Offline & Calculator Quick Entry + Phone Slot) -->
+      <article class="lg:col-span-7 lg:row-span-2 relative overflow-hidden rounded-3xl border border-wabi-primary/10 bg-gradient-to-br from-[#EDF2E9] to-[#E2EBDF] p-6 sm:p-8 flex flex-col justify-between gap-8 reveal">
+        <span aria-hidden="true" data-parallax="0.06" class="parallax-item pointer-events-none select-none absolute right-6 top-4 font-serif text-6xl sm:text-7xl font-bold text-wabi-primary/[0.06]">
+          {c.offlineKeypad.index}
+        </span>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center h-full">
+          <div class="md:col-span-7 space-y-4">
+            <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-wabi-sage-accent">
+              {c.offlineKeypad.index} / {c.offlineKeypad.kicker}
+            </span>
+            <h3 class="font-serif text-2xl sm:text-[1.7rem] font-semibold text-wabi-primary leading-snug">
+              {c.offlineKeypad.title}
+            </h3>
+            <p class="text-sm text-wabi-text-secondary leading-relaxed">
+              {c.offlineKeypad.summary}
+            </p>
+            <ul class="space-y-2.5 pt-2">
+              {c.offlineKeypad.bullets.map((bullet) => (
+                <li class="flex items-start gap-2.5 text-sm text-wabi-text-primary leading-relaxed">
+                  <span class="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white/80 text-wabi-sage-accent shrink-0">
+                    <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Tilted Phone Frame Slot -->
+          <div class="md:col-span-5 flex justify-center">
+            <div class="md:-rotate-2 transition-transform duration-300 hover:rotate-0">
+              <PhoneFrame slotId="featureOffline" locale={locale} size="compact" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 02: On-Device 58M WASM Offline AI (Warm Sand Editorial Card) -->
+      <article class="lg:col-span-5 relative overflow-hidden rounded-3xl border border-wabi-primary/10 bg-wabi-sand-soft p-6 sm:p-7 flex flex-col justify-between gap-5 reveal reveal-delay">
+        <span aria-hidden="true" class="pointer-events-none select-none absolute right-5 top-3 font-serif text-6xl font-bold text-wabi-primary/[0.06]">
+          {c.aiVoice.index}
+        </span>
+
+        <!-- Minimal AI Parsing Visual Art -->
+        <div class="relative z-10 rounded-2xl bg-white/85 backdrop-blur-sm border border-white p-4 shadow-wabi-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-wabi-sage-soft px-2.5 py-0.5 text-[10px] font-semibold text-wabi-primary">
+              <span class="h-1.5 w-1.5 rounded-full bg-wabi-income"></span>
+              58M WASM · {c.aiVoice.badge}
+            </span>
+            <span class="text-[10px] font-mono text-wabi-text-secondary">OPFS Local</span>
+          </div>
+          <p class="text-xs sm:text-[13px] font-medium text-wabi-primary bg-wabi-bg/90 rounded-xl px-3 py-2 border border-wabi-border/70">
+            {isZh ? '「剛刷 CUBE 卡買手搖飲 75 元」' : '“Iced latte $5.50 on CUBE card”'}
+          </p>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+            <span class="rounded-lg bg-wabi-expense/15 px-2 py-0.5 text-wabi-expense">{isZh ? '支出 -$75' : 'Expense -$5.50'}</span>
+            <span class="rounded-lg bg-wabi-sage-soft px-2 py-0.5 text-wabi-primary">{isZh ? '分類：飲食' : 'Food'}</span>
+            <span class="rounded-lg bg-wabi-primary/10 px-2 py-0.5 text-wabi-primary">{isZh ? '國泰 CUBE 卡' : 'CUBE Card'}</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-2.5">
+          <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-wabi-accent-deep">
+            {c.aiVoice.index} / {c.aiVoice.kicker}
+          </span>
+          <h3 class="font-serif text-xl sm:text-[1.35rem] font-semibold text-wabi-primary leading-snug">
+            {c.aiVoice.title}
+          </h3>
+          <p class="text-xs sm:text-sm text-wabi-text-secondary leading-relaxed">
+            {c.aiVoice.summary}
+          </p>
+          <ul class="space-y-1.5 pt-1">
+            {c.aiVoice.bullets.map((b) => (
+              <li class="flex items-start gap-2 text-xs text-wabi-text-primary leading-relaxed">
+                <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-wabi-accent-deep shrink-0"></span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+
+      <!-- Card 03: Budget Wave, Calendar & Monte Carlo Retirement (Soft Mist Editorial Card + Real Analytics Screenshot Peek) -->
+      <article class="lg:col-span-5 relative overflow-hidden rounded-3xl border border-wabi-primary/10 bg-wabi-mist p-6 sm:p-7 flex flex-col justify-between gap-5 reveal">
+        <span aria-hidden="true" data-parallax="0.06" class="parallax-item pointer-events-none select-none absolute right-5 top-3 font-serif text-6xl font-bold text-wabi-primary/[0.06]">
+          {c.analyticsRetirement.index}
+        </span>
+
+        <!-- Budget + Monte Carlo Micro Visual paired with Reference 2 real analytics screenshot peek -->
+        <div class="relative z-10 grid grid-cols-12 gap-3 items-center">
+          <div class="col-span-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-white p-3.5 shadow-wabi-sm">
+            <div class="flex items-center justify-between text-[10px] text-wabi-text-secondary">
+              <span class="font-semibold text-wabi-primary">{isZh ? '預算 & 退休模擬' : 'Budget & Sim'}</span>
+              <span class="font-mono text-wabi-sage-accent font-semibold">IR0001 / S&amp;P</span>
+            </div>
+            <div class="mt-1.5 text-lg font-bold tracking-tight text-wabi-primary">
+              $11,967 <span class="text-[10px] font-medium text-wabi-text-secondary">{isZh ? '剩餘' : 'left'}</span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full rounded-full bg-wabi-bg overflow-hidden">
+              <div class="h-full w-[42%] rounded-full bg-wabi-income"></div>
+            </div>
+            <svg viewBox="0 0 220 44" preserveAspectRatio="none" class="w-full h-10 mt-2 text-wabi-income" aria-hidden="true">
+              <path d="M0 38 Q 70 30, 140 20 T 220 5 L 220 38 Q 140 39, 70 40 T 0 42 Z" fill="currentColor" opacity="0.18" />
+              <path d="M0 39 Q 70 32, 140 23 T 220 12" fill="none" stroke="#263B3D" stroke-width="2" stroke-linecap="round" />
+              <path d="M0 40 Q 70 36, 140 32 T 220 27" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3" />
+            </svg>
+          </div>
+
+          <!-- Real Analytics Screenshot Miniature Frame from Reference 2 (mobile-3.png) -->
+          <div class="col-span-4 flex justify-center">
+            <div class="w-[104px] sm:w-[116px] rounded-[1.25rem] bg-[#223335] p-[4px] shadow-wabi-md rotate-3 transition-transform duration-300 hover:rotate-0">
+              <div class="overflow-hidden rounded-[0.95rem] aspect-[9/17] bg-white">
+                <img
+                  src="/screenshots/feature-analytics.png"
+                  alt={isZh ? '收支分析甜甜圈統計畫面' : 'Expense analytics donut chart screenshot'}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-2.5">
+          <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-wabi-sage-accent">
+            {c.analyticsRetirement.index} / {c.analyticsRetirement.kicker}
+          </span>
+          <h3 class="font-serif text-xl sm:text-[1.35rem] font-semibold text-wabi-primary leading-snug">
+            {c.analyticsRetirement.title}
+          </h3>
+          <p class="text-xs sm:text-sm text-wabi-text-secondary leading-relaxed">
+            {c.analyticsRetirement.summary}
+          </p>
+          <ul class="space-y-1.5 pt-1">
+            {c.analyticsRetirement.bullets.map((b) => (
+              <li class="flex items-start gap-2 text-xs text-wabi-text-primary leading-relaxed">
+                <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-wabi-sage-accent shrink-0"></span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <!-- Row 2: Balanced 2-Card Editorial Bento (Credit Card + Shared Ledgers & Splits) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Card 04: Credit Card & Installments (With Phone Screenshot Slot) -->
+      <article class="lg:col-span-7 relative overflow-hidden rounded-3xl border border-wabi-border bg-white p-6 sm:p-8 shadow-wabi-sm reveal">
+        <span aria-hidden="true" data-parallax="0.06" class="parallax-item pointer-events-none select-none absolute right-6 top-4 font-serif text-6xl font-bold text-wabi-primary/[0.05]">
+          {c.creditCard.index}
+        </span>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+          <div class="md:col-span-7 space-y-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-wabi-sage-accent">
+              {c.creditCard.index} / {c.creditCard.kicker}
+            </span>
+            <h3 class="font-serif text-2xl font-semibold text-wabi-primary leading-snug">
+              {c.creditCard.title}
+            </h3>
+            <p class="text-sm text-wabi-text-secondary leading-relaxed">
+              {c.creditCard.summary}
+            </p>
+            <ul class="space-y-2.5 pt-1">
+              {c.creditCard.bullets.map((bullet) => (
+                <li class="flex items-start gap-2.5 text-sm text-wabi-text-primary leading-relaxed">
+                  <span class="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-wabi-sage-soft text-wabi-sage-accent shrink-0">
+                    <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="md:col-span-5 flex justify-center">
+            <div class="md:rotate-2 transition-transform duration-300 hover:rotate-0">
+              <PhoneFrame slotId="featureCreditCard" locale={locale} size="compact" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 05: Multi-Ledger, Shared Sync & Group Splitting (Editorial Micro-Art Card) -->
+      <article class="lg:col-span-5 relative overflow-hidden rounded-3xl border border-wabi-border bg-white p-6 sm:p-8 shadow-wabi-sm flex flex-col justify-between gap-6 reveal reveal-delay">
+        <span aria-hidden="true" data-parallax="0.06" class="parallax-item pointer-events-none select-none absolute right-6 top-4 font-serif text-6xl font-bold text-wabi-primary/[0.05]">
+          {c.sharedLedger.index}
+        </span>
+
+        <div class="relative z-10 space-y-3.5">
+          <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-wabi-sage-accent">
+            {c.sharedLedger.index} / {c.sharedLedger.kicker}
+          </span>
+          <h3 class="font-serif text-2xl font-semibold text-wabi-primary leading-snug">
+            {c.sharedLedger.title}
+          </h3>
+          <p class="text-sm text-wabi-text-secondary leading-relaxed">
+            {c.sharedLedger.summary}
+          </p>
+          <ul class="space-y-2 pt-1">
+            {c.sharedLedger.bullets.map((bullet) => (
+              <li class="flex items-start gap-2.5 text-sm text-wabi-text-primary leading-relaxed">
+                <span class="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-wabi-sage-soft text-wabi-sage-accent shrink-0">
+                  <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                  </svg>
+                </span>
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <!-- Multi-Ledger & Group Split Micro Visual (Design 2 inspired) -->
+        <div class="relative z-10 rounded-2xl border border-wabi-border bg-wabi-paper p-4 space-y-3">
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+            <span class="flex items-center justify-between rounded-lg bg-wabi-primary text-white px-2.5 py-1.5">
+              <span>{isZh ? '個人帳本' : 'Personal'}</span><span>↗</span>
+            </span>
+            <span class="flex items-center justify-between rounded-lg bg-wabi-sage-soft text-wabi-primary px-2.5 py-1.5">
+              <span>{isZh ? '家庭共用' : 'Family'}</span><span>↗</span>
+            </span>
+            <span class="flex items-center justify-between rounded-lg bg-wabi-sand-soft text-wabi-primary px-2.5 py-1.5">
+              <span>{isZh ? '東京旅費' : 'Trip'}</span><span>↗</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-wabi-border/80">
+            <div class="flex items-center">
+              <span class="grid place-items-center h-7 w-7 rounded-full border-2 border-white bg-[#D7E3D5] text-[10px] font-bold text-[#46634D]">A</span>
+              <span class="-ml-2 grid place-items-center h-7 w-7 rounded-full border-2 border-white bg-[#EEE0D0] text-[10px] font-bold text-[#8E693F]">B</span>
+              <span class="-ml-2 grid place-items-center h-7 w-7 rounded-full border-2 border-white bg-[#E6DCE9] text-[10px] font-bold text-[#715B7E]">C</span>
+              <span class="ml-2.5 text-xs font-semibold text-wabi-primary">$2,400 <span class="text-[10px] font-normal text-wabi-text-secondary">/ 3</span></span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] font-semibold">
+              <span class="rounded-md bg-wabi-income/15 px-2 py-0.5 text-wabi-income">{isZh ? '↓ 待收' : '↓ In'}</span>
+              <span class="rounded-md bg-wabi-expense/15 px-2 py-0.5 text-wabi-expense">{isZh ? '↑ 待還' : '↑ Out'}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

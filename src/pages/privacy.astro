@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import PrivacyContent from '../components/PrivacyContent.astro';
+import Footer from '../components/Footer.astro';
+import { getDictionary } from '../i18n';
+
+const dict = getDictionary('zh-TW');
+---
+
+<BaseLayout
+  locale="zh-TW"
+  page="privacy"
+  title={dict.seo.privacyTitle}
+  description={dict.seo.privacyDescription}
+>
+  <Navbar locale="zh-TW" page="privacy" />
+  <PrivacyContent locale="zh-TW" />
+  <Footer locale="zh-TW" />
+</BaseLayout>

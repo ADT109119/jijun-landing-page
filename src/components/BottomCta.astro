@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+import StoreCtaGroup from './StoreCtaGroup.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.bottomCta;
+---
+
+<section class="py-20 sm:py-24 bg-wabi-surface">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 reveal">
+    <div class="wabi-hero-wash relative overflow-hidden rounded-[2rem] border border-wabi-border px-6 py-14 sm:px-14 sm:py-16 text-center shadow-wabi-sm space-y-6">
+      <img
+        src="/hero-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover object-right-bottom opacity-45 select-none"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(ellipse 75% 75% at 50% 45%, rgba(247,247,242,0.82), rgba(247,247,242,0.45));"
+      ></div>
+      <div aria-hidden="true" class="wabi-hero-dots pointer-events-none absolute inset-0 opacity-20"></div>
+      <div class="relative z-10 space-y-5">
+        <div class="mx-auto inline-flex items-center justify-center rounded-2xl border border-wabi-border/80 bg-white/90 px-5 py-2.5 shadow-wabi-sm reveal-scale">
+          <img
+            src="/banner.png"
+            alt={dict.brandName}
+            width="180"
+            height="58"
+            class="h-10 sm:h-12 w-auto object-contain"
+          />
+        </div>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-wabi-sage-accent">
+          {section.eyebrow}
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-wabi-primary leading-[1.3]">
+          <span>{section.titleLine1}</span>
+          <em class="not-italic text-wabi-sage-accent block sm:inline">{section.titleAccent}</em>
+        </h2>
+        <p class="mx-auto max-w-2xl text-sm sm:text-base text-wabi-text-secondary leading-relaxed">
+          {section.subtitle}
+        </p>
+        <div class="pt-2">
+          <StoreCtaGroup locale={locale} align="center" showHint={false} />
+        </div>
+        <p class="mx-auto max-w-xl text-xs text-wabi-text-secondary leading-relaxed pt-1">
+          {section.androidTip}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

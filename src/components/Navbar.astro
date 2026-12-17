@@ -1,0 +1,280 @@
+---
+import { siteConfig, getLocalizedPath, getLocalizedDocPath, type Locale, type PageSlug } from '../config/site';
+import { getDictionary } from '../i18n';
+import { getRepoStats } from '../lib/github';
+
+interface Props {
+  locale: Locale;
+  page: PageSlug;
+  switchLocaleHrefOverride?: string;
+}
+
+const { locale, page, switchLocaleHrefOverride } = Astro.props;
+const dict = getDictionary(locale);
+const repoStats = await getRepoStats();
+const formattedStars =
+  repoStats.stars >= 1000
+    ? `${(repoStats.stars / 1000).toFixed(1).replace(/\.0$/, '')}k`
+    : String(repoStats.stars);
+
+const homeHref = getLocalizedPath(locale, '');
+const roadmapHref = getLocalizedPath(locale, 'roadmap');
+const docsHref = getLocalizedDocPath(locale);
+const targetLocale: Locale = locale === 'zh-TW' ? 'en' : 'zh-TW';
+const switchLocaleHref = switchLocaleHrefOverride || getLocalizedPath(targetLocale, page);
+const isHome = page === '';
+
+// Streamlined 5 top-level header destinations covering core product, open-source self-host, docs & roadmap
+const navItems = [
+  { id: 'features', href: isHome ? '#features' : `${homeHref}#features`, label: dict.nav.features, isRoute: false, active: false },
+  { id: 'ecosystem', href: isHome ? '#ecosystem' : `${homeHref}#ecosystem`, label: dict.nav.ecosystem, isRoute: false, active: false },
+  { id: 'self-host', href: isHome ? '#self-host' : `${homeHref}#self-host`, label: dict.nav.selfHost, isRoute: false, active: false },
+  { id: 'docs', href: docsHref, label: dict.nav.docs, isRoute: true, active: page === 'docs' },
+  { id: 'roadmap', href: roadmapHref, label: dict.nav.roadmap, isRoute: true, active: page === 'roadmap' },
+];
+
+// Mobile drawer also exposes FAQ anchor conveniently
+const mobileDrawerItems = [
+  ...navItems.slice(0, 3),
+  { id: 'faq', href: isHome ? '#faq' : `${homeHref}#faq`, label: dict.nav.faq, isRoute: false, active: false },
+  ...navItems.slice(3),
+];
+---
+
+<header id="site-header" class="fixed top-3.5 inset-x-0 z-50 px-3 sm:px-5 pointer-events-none">
+  <div
+    id="nav-pill"
+    class="pointer-events-auto mx-auto max-w-6xl h-14 sm:h-[60px] rounded-full border border-wabi-primary/10 bg-white/85 backdrop-blur-xl shadow-wabi-md px-2.5 sm:px-4 transition-all duration-300 flex items-center justify-between gap-1.5 sm:gap-2 xl:gap-3"
+  >
+    <!-- Brand -->
+    <a href={homeHref} class="flex items-center gap-1.5 sm:gap-2 group shrink-0 pl-0.5 sm:pl-1">
+      <img
+        src="/icon.png"
+        alt={dict.brandName}
+        width="34"
+        height="34"
+        class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg shadow-wabi-sm transition-transform duration-200 group-hover:scale-105"
+      />
+      <span class="text-[13px] sm:text-[15px] xl:text-base font-bold tracking-tight text-wabi-primary whitespace-nowrap">
+        {dict.brandName}
+      </span>
+      <span class="hidden sm:inline-flex lg:hidden xl:inline-flex items-center rounded-full border border-wabi-border bg-wabi-bg px-2 py-0.5 text-[11px] font-medium text-wabi-text-secondary whitespace-nowrap">
+        v{siteConfig.version}
+      </span>
+    </a>
+
+    <!-- Desktop Nav (5 intentional links) -->
+    <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-0.5 xl:gap-1">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          data-scroll-spy={isHome && !item.isRoute ? item.id : undefined}
+          aria-current={item.active ? 'page' : undefined}
+          class:list={[
+            'nav-spy-link whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-[13px] xl:text-sm font-medium transition-colors',
+            item.active
+              ? 'bg-wabi-sage-soft text-wabi-primary font-semibold'
+              : 'text-wabi-text-secondary hover:text-wabi-primary hover:bg-wabi-sage-soft/60',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Right Actions: GitHub + Live Star Badge, Locale Switch, Primary Web App CTA -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <a
+        href={siteConfig.links.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${dict.nav.githubLabel} (${repoStats.stars} stars)`}
+        title={`${siteConfig.github.repo} · ★ ${repoStats.stars}`}
+        class="inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border border-wabi-border bg-wabi-paper px-2 sm:px-3 py-1.5 text-xs font-medium text-wabi-primary hover:border-wabi-primary/35 hover:bg-white transition-colors"
+      >
+        <svg class="h-3.5 w-3.5 shrink-0 text-wabi-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+        </svg>
+        <span class="hidden sm:inline font-semibold">GitHub</span>
+        <span class="hidden sm:inline-block h-3 w-px bg-wabi-border" aria-hidden="true"></span>
+        <svg class="h-3 w-3 shrink-0 text-wabi-accent-deep" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.2 3.694a1 1 0 0 0 .95.69h3.884c.969 0 1.371 1.24.588 1.81l-3.142 2.283a1 1 0 0 0-.364 1.118l1.2 3.694c.3.921-.755 1.688-1.54 1.118l-3.142-2.283a1 1 0 0 0-1.175 0l-3.142 2.283c-.784.57-1.838-.197-1.539-1.118l1.2-3.694a1 1 0 0 0-.364-1.118L2.275 9.12c-.783-.57-.38-1.81.588-1.81h3.884a1 1 0 0 0 .95-.69l1.2-3.694Z" />
+        </svg>
+        <span data-github-stars class="font-mono text-[11px] font-semibold text-wabi-primary tabular-nums">
+          {formattedStars}
+        </span>
+      </a>
+
+      <a
+        href={switchLocaleHref}
+        data-locale-switch={targetLocale}
+        class="inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border border-wabi-border bg-wabi-paper px-2 sm:px-3 py-1.5 text-xs font-medium text-wabi-text-secondary hover:border-wabi-primary/35 hover:text-wabi-primary transition-colors"
+        title={dict.nav.switchLocaleLabel}
+      >
+        <svg class="h-3.5 w-3.5 text-wabi-sage-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+        </svg>
+        <span class="hidden sm:inline">{dict.nav.switchLocaleLabel}</span>
+        <span class="sm:hidden">{dict.nav.switchLocaleShort}</span>
+      </a>
+
+      <a
+        href={siteConfig.webAppUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-wabi-primary px-3.5 xl:px-4 py-2 text-xs xl:text-sm font-semibold text-white shadow-wabi-sm hover:bg-wabi-primary-deep transition-all hover:-translate-y-0.5"
+      >
+        <span>{dict.nav.openWebApp}</span>
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </a>
+
+      <!-- Mobile / Tablet Menu Button -->
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label={dict.nav.menuToggle}
+        class="lg:hidden inline-flex items-center justify-center rounded-full border border-wabi-border bg-wabi-paper h-8 w-8 sm:h-9 sm:w-9 text-wabi-primary hover:bg-wabi-sage-soft/70 transition-colors"
+      >
+        <svg id="mobile-menu-open-icon" class="h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="mobile-menu-close-icon" class="hidden h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Mobile / Tablet Nav Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="pointer-events-auto hidden lg:hidden mx-auto max-w-6xl mt-2 rounded-3xl border border-wabi-border bg-white/95 backdrop-blur-xl shadow-wabi-float overflow-hidden"
+  >
+    <div class="px-4 py-4 space-y-1">
+      {mobileDrawerItems.map((item) => (
+        <a
+          href={item.href}
+          class="mobile-nav-link block rounded-xl px-3.5 py-2.5 text-sm font-medium text-wabi-text-primary hover:bg-wabi-sage-soft/60 hover:text-wabi-primary transition-colors"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href={siteConfig.links.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mobile-nav-link flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-wabi-primary hover:bg-wabi-sage-soft/60 transition-colors"
+      >
+        <span class="inline-flex items-center gap-2">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>{dict.nav.githubLabel}</span>
+        </span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-wabi-sand-soft px-2 py-0.5 text-xs font-mono font-semibold text-wabi-accent-deep">
+          ★ <span data-github-stars>{formattedStars}</span>
+        </span>
+      </a>
+      <div class="pt-3 mt-2 border-t border-wabi-border">
+        <a
+          href={siteConfig.webAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex w-full items-center justify-center gap-2 rounded-full bg-wabi-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-wabi-primary-deep transition-colors"
+        >
+          <span>{dict.cta.webAppPrimary}</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    // Persist explicit manual locale choice
+    document.querySelectorAll('[data-locale-switch]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var target = el.getAttribute('data-locale-switch');
+        if (target) {
+          try {
+            window.localStorage.setItem('jijun_lp_locale', target);
+          } catch (_) {}
+        }
+      });
+    });
+
+    // Mobile drawer toggle
+    var btn = document.getElementById('mobile-menu-btn');
+    var drawer = document.getElementById('mobile-nav-drawer');
+    var openIcon = document.getElementById('mobile-menu-open-icon');
+    var closeIcon = document.getElementById('mobile-menu-close-icon');
+    if (btn && drawer && openIcon && closeIcon) {
+      var toggle = function (forceClose) {
+        var isHidden = forceClose ? true : !drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', isHidden);
+        openIcon.classList.toggle('hidden', !isHidden);
+        closeIcon.classList.toggle('hidden', isHidden);
+        btn.setAttribute('aria-expanded', String(!isHidden));
+      };
+      btn.addEventListener('click', function () { toggle(false); });
+      drawer.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () { toggle(true); });
+      });
+    }
+
+    // Reading progress hairline + scrolled pill elevation + section scroll-spy
+    var progress = document.getElementById('scroll-progress');
+    var navPill = document.getElementById('nav-pill');
+    var spyLinks = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-spy]'));
+    var spySections = spyLinks
+      .map(function (a) {
+        var id = a.getAttribute('data-scroll-spy');
+        return id ? { id: id, el: document.getElementById(id), link: a } : null;
+      })
+      .filter(Boolean);
+
+    var onScroll = function () {
+      var y = window.scrollY || 0;
+      var docH = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress) {
+        var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+        progress.style.width = pct.toFixed(1) + '%';
+      }
+      if (navPill) {
+        if (y > 24) {
+          navPill.classList.add('bg-white/95', 'shadow-wabi-float');
+          navPill.classList.remove('bg-white/85', 'shadow-wabi-md');
+        } else {
+          navPill.classList.add('bg-white/85', 'shadow-wabi-md');
+          navPill.classList.remove('bg-white/95', 'shadow-wabi-float');
+        }
+      }
+      if (spySections.length) {
+        var currentId = '';
+        spySections.forEach(function (item) {
+          if (item && item.el && y >= item.el.offsetTop - 180) {
+            currentId = item.id;
+          }
+        });
+        spySections.forEach(function (item) {
+          if (!item) return;
+          var active = item.id === currentId;
+          item.link.classList.toggle('bg-wabi-sage-soft', active);
+          item.link.classList.toggle('text-wabi-primary', active);
+          item.link.classList.toggle('font-semibold', active);
+        });
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>

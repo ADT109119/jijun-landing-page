@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://easyaccounting.the-walking-fish.com/sitemap-index.xml

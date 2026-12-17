@@ -1,0 +1,48 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<section aria-label={locale === 'zh-TW' ? '產品核心承諾' : 'Core Highlights'} class="bg-wabi-sage-soft border-y border-wabi-border">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-wabi-primary/10 py-4 sm:py-5" data-stagger="75">
+      {dict.signalStrip.map((item) => (
+        <div class="reveal flex items-center gap-3 px-3 sm:px-5 py-3 lg:py-1">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-wabi-sage-accent shadow-wabi-sm shrink-0">
+            {item.icon === 'open' && (
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8 9-3 3 3 3m8-6 3 3-3 3M14 4l-4 16" />
+              </svg>
+            )}
+            {item.icon === 'offline' && (
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+              </svg>
+            )}
+            {item.icon === 'privacy' && (
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8.7 8 9.9 4.6-1.2 8-4.9 8-9.9V7l-8-4Z" />
+              </svg>
+            )}
+            {item.icon === 'free' && (
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7M2 7h20v5H2V7Zm10 0v14M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z" />
+              </svg>
+            )}
+          </span>
+          <div class="min-w-0">
+            <strong class="block text-xs sm:text-sm font-bold text-wabi-primary truncate">{item.title}</strong>
+            <span class="block text-[11px] text-wabi-text-secondary truncate">{item.subtitle}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,153 @@
+---
+import { siteConfig, getLocalizedPath, getLocalizedDocPath, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const f = dict.footer;
+
+const homeHref = getLocalizedPath(locale, '');
+const roadmapHref = getLocalizedPath(locale, 'roadmap');
+const docsHref = getLocalizedDocPath(locale);
+const selfHostDocHref = getLocalizedDocPath(locale, 'self-hosting');
+const privacyHref = getLocalizedPath(locale, 'privacy');
+const licenseHref = getLocalizedPath(locale, 'license');
+const authorDisplay = locale === 'zh-TW' ? siteConfig.brand.authorZh : siteConfig.brand.authorEn;
+const playIsClickable = siteConfig.playStore.status !== 'coming_soon';
+---
+
+<footer class="mt-auto border-t border-wabi-border bg-wabi-bg text-wabi-text-secondary">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <!-- Brand Column -->
+      <div class="md:col-span-4 space-y-4">
+        <a href={homeHref} class="inline-flex items-center gap-2.5">
+          <img src="/icon.png" alt={dict.brandName} width="32" height="32" class="h-8 w-8 rounded-lg shadow-wabi-sm" />
+          <span class="font-serif text-base font-bold text-wabi-primary">{dict.brandName}</span>
+          <span class="rounded-full border border-wabi-border bg-white px-2 py-0.5 text-[11px] font-medium">
+            v{siteConfig.version}
+          </span>
+        </a>
+        <p class="text-sm leading-relaxed max-w-xs">
+          {f.tagline}
+        </p>
+      </div>
+
+      <!-- Product Links -->
+      <div class="md:col-span-2 space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-wabi-primary">{f.colProduct}</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href={siteConfig.webAppUrl} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+              {f.webAppLink}
+            </a>
+          </li>
+          <li>
+            {playIsClickable ? (
+              <a href={siteConfig.playStore.url} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+                {f.playStoreLink}
+              </a>
+            ) : (
+              <a href={`${homeHref}#android-widgets`} class="hover:text-wabi-primary transition-colors">
+                {f.playStoreLink}
+              </a>
+            )}
+          </li>
+          <li>
+            <a href={`${homeHref}#features`} class="hover:text-wabi-primary transition-colors">
+              {dict.nav.features}
+            </a>
+          </li>
+          <li>
+            <a href={`${homeHref}#faq`} class="hover:text-wabi-primary transition-colors">
+              {dict.nav.faq}
+            </a>
+          </li>
+          <li>
+            <a href={roadmapHref} class="hover:text-wabi-primary transition-colors font-medium text-wabi-text-primary">
+              {f.roadmapLink}
+            </a>
+          </li>
+          <li>
+            <a href={docsHref} class="hover:text-wabi-primary transition-colors font-medium text-wabi-text-primary">
+              {f.docsLink}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Open Source & Community -->
+      <div class="md:col-span-3 space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-wabi-primary">{f.colOpenSource}</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href={siteConfig.links.github} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+              {f.githubRepo}
+            </a>
+          </li>
+          <li>
+            <a href={siteConfig.links.githubIssues} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+              {f.githubIssues}
+            </a>
+          </li>
+          <li>
+            <a href={siteConfig.links.dockerHub} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+              {f.dockerHub}
+            </a>
+          </li>
+          <li>
+            <a href={selfHostDocHref} class="hover:text-wabi-primary transition-colors">
+              {f.selfHostDocs}
+            </a>
+          </li>
+          <li>
+            <a href={siteConfig.links.buyMeACoffee} target="_blank" rel="noopener noreferrer" class="hover:text-wabi-primary transition-colors">
+              {f.buyMeACoffee}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal & Support -->
+      <div class="md:col-span-3 space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-wabi-primary">{f.colLegal}</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href={privacyHref} class="hover:text-wabi-primary transition-colors font-medium text-wabi-text-primary">
+              {f.privacyPolicy}
+            </a>
+          </li>
+          <li>
+            <a href={licenseHref} class="hover:text-wabi-primary transition-colors">
+              {f.licenseTerms}
+            </a>
+          </li>
+          {siteConfig.contactEmail && (
+            <li class="pt-1">
+              <span class="block text-xs text-wabi-text-secondary/80">{f.contactEmailLabel}</span>
+              <a href={`mailto:${siteConfig.contactEmail}`} class="text-wabi-primary hover:underline break-all">
+                {siteConfig.contactEmail}
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-wabi-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+      <div class="space-y-1">
+        <p>
+          {f.copyrightPrefix} &copy; {siteConfig.brand.copyrightYears} {authorDisplay} ({siteConfig.brand.handle}).
+        </p>
+        <p class="text-wabi-text-secondary/85">{f.mitNotice}</p>
+      </div>
+      <a href="#top" class="font-medium text-wabi-primary hover:text-wabi-sage-accent transition-colors shrink-0">
+        {f.backToTop}
+      </a>
+    </div>
+  </div>
+</footer>

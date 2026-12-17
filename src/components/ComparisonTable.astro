@@ -1,0 +1,106 @@
+---
+import type { Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const section = dict.comparison;
+---
+
+<section id="compare" class="py-20 sm:py-28 bg-wabi-surface border-b border-wabi-border/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto text-center space-y-3 mb-14 reveal">
+      <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+        <span class="inline-grid place-items-center h-6 w-6 rounded-full border border-wabi-sage-accent/35 text-[10px]">04</span>
+        <span>{section.eyebrow}</span>
+      </p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-wabi-primary leading-[1.3]">
+        <span>{section.titleLine1}</span>
+        <em class="not-italic text-wabi-sage-accent block sm:inline">{section.titleAccent}</em>
+      </h2>
+      <p class="text-sm sm:text-base text-wabi-text-secondary leading-relaxed">
+        {section.subtitle}
+      </p>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="hidden md:block overflow-hidden rounded-3xl border border-wabi-border bg-white shadow-wabi-sm reveal">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-wabi-border bg-wabi-paper">
+            <th scope="col" class="py-4 px-6 text-xs font-semibold uppercase tracking-wider text-wabi-text-secondary w-[22%]">
+              {section.colDimension}
+            </th>
+            <th scope="col" class="py-4 px-6 text-xs font-semibold uppercase tracking-wider text-wabi-text-secondary w-[36%]">
+              {section.colTypical}
+            </th>
+            <th scope="col" class="py-4 px-6 text-sm font-bold text-wabi-primary bg-wabi-sage-soft/55 border-l border-wabi-sage-accent/20 w-[42%]">
+              <span class="inline-flex items-center gap-2">
+                <img src="/icon.png" alt="" width="20" height="20" class="h-5 w-5 rounded" />
+                <span class="font-serif">{section.colOurs}</span>
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-wabi-border text-sm">
+          {section.rows.map((row) => (
+            <tr class="hover:bg-wabi-paper/70 transition-colors">
+              <th scope="row" class="py-5 px-6 font-serif font-semibold text-wabi-primary align-top">
+                {row.dimension}
+              </th>
+              <td class="py-5 px-6 text-wabi-text-secondary align-top leading-relaxed">
+                <div class="flex items-start gap-2.5">
+                  <span class="mt-0.5 text-wabi-text-secondary/50 shrink-0" aria-hidden="true">—</span>
+                  <span>{row.typicalApp}</span>
+                </div>
+              </td>
+              <td class="py-5 px-6 text-wabi-text-primary font-medium align-top leading-relaxed bg-wabi-sage-soft/30 border-l border-wabi-sage-accent/20">
+                <div class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-wabi-income/20 text-wabi-sage-accent shrink-0">
+                    <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span>{row.easyAccounting}</span>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Stacked Comparison Cards -->
+    <div class="md:hidden space-y-4 reveal">
+      {section.rows.map((row) => (
+        <div class="rounded-2.5xl border border-wabi-border bg-wabi-paper overflow-hidden">
+          <div class="px-4 py-3 border-b border-wabi-border bg-wabi-bg font-serif font-bold text-sm text-wabi-primary">
+            {row.dimension}
+          </div>
+          <div class="p-4 space-y-3 text-sm">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-wabi-text-secondary mb-1">
+                {section.colTypical}
+              </p>
+              <p class="text-wabi-text-secondary leading-relaxed">{row.typicalApp}</p>
+            </div>
+            <div class="rounded-xl bg-wabi-sage-soft/55 border border-wabi-sage-accent/20 p-3">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-wabi-sage-accent mb-1">
+                {section.colOurs}
+              </p>
+              <p class="text-wabi-text-primary font-medium leading-relaxed">{row.easyAccounting}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-5 text-center text-xs text-wabi-text-secondary">
+      {section.footnote}
+    </p>
+  </div>
+</section>

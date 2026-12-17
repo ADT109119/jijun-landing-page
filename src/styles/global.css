@@ -1,0 +1,624 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/noto-sans-tc/400.css';
+@import '@fontsource/noto-sans-tc/500.css';
+@import '@fontsource/noto-sans-tc/700.css';
+@import '@fontsource/noto-serif-tc/600.css';
+@import '@fontsource/noto-serif-tc/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    background-color: #F7F7F2;
+    color: #253536;
+    font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Standard custom scrollbar (Firefox & modern browsers) */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(38, 59, 61, 0.3) #ECEEE7;
+  }
+
+  body {
+    background-color: #F7F7F2;
+    color: #253536;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Custom Wabi-sabi minimalist scrollbar (WebKit / Blink) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #ECEEE7;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(38, 59, 61, 0.28);
+    border-radius: 9999px;
+    border: 2.5px solid #ECEEE7;
+    transition: background-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(93, 133, 115, 0.72);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: #263B3D;
+  }
+
+  /* Dark-ink sleek scrollbar inside code blocks */
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 195, 154, 0.38) #162324;
+  }
+
+  pre::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  pre::-webkit-scrollbar-track {
+    background: #162324;
+  }
+
+  pre::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 195, 154, 0.36);
+    border-radius: 9999px;
+    border: 1.5px solid #162324;
+  }
+
+  pre::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(226, 182, 122, 0.7);
+  }
+
+  /* Subtle embedded washi paper grain (zero network request) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background-color: rgba(226, 182, 122, 0.38);
+    color: #1B2C2E;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #263B3D;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Top reading progress hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 100;
+  background: linear-gradient(90deg, #6A9C89 0%, #E2B67A 55%, #263B3D 100%);
+  transition: width 70ms linear;
+}
+
+/* Signature editorial hero wash + subtle dot matrix */
+.wabi-hero-wash {
+  background:
+    radial-gradient(ellipse 55% 48% at 78% 36%, rgba(212, 228, 211, 0.56), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 88%, rgba(226, 182, 122, 0.16), transparent 65%),
+    linear-gradient(120deg, #FAFAF6 5%, #F7F7F2 60%, #F1F2EA 100%);
+}
+
+.wabi-hero-dots {
+  background-image: radial-gradient(rgba(59, 85, 75, 0.17) 0.8px, transparent 0.8px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.7), transparent 72%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.7), transparent 72%);
+}
+
+/* Warm golden hand-drawn brush underline with draw-in entrance animation */
+@keyframes wabi-brush-draw {
+  from {
+    transform: scaleX(0) rotate(-1.1deg);
+  }
+  to {
+    transform: scaleX(1) rotate(-1.1deg);
+  }
+}
+
+.headline-accent {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.headline-accent::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -2px;
+  right: -2px;
+  bottom: 0.04em;
+  height: 0.25em;
+  background: rgba(226, 182, 122, 0.48);
+  transform-origin: left center;
+  transform: scaleX(1) rotate(-1.1deg);
+  border-radius: 999px;
+  animation: wabi-brush-draw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+/* Hero circular sage halo behind 3D phone stage */
+.hero-sage-halo {
+  background: linear-gradient(145deg, #EAEFE2, #D5E2D4);
+  box-shadow:
+    inset 12px 16px 32px rgba(255, 255, 255, 0.78),
+    inset -18px -16px 44px rgba(106, 156, 137, 0.14);
+}
+
+.hero-sage-halo::after {
+  content: '';
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+/* Gentle ambient floating animations for Hero glass annotation cards */
+@keyframes wabi-float-a {
+  0%, 100% {
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+  }
+  50% {
+    transform: translate3d(0, calc(var(--parallax-y, 0px) - 6px), 0);
+  }
+}
+
+@keyframes wabi-float-b {
+  0%, 100% {
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+  }
+  50% {
+    transform: translate3d(0, calc(var(--parallax-y, 0px) + 6px), 0);
+  }
+}
+
+.wabi-float-a {
+  animation: wabi-float-a 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.wabi-float-b {
+  animation: wabi-float-b 6.4s ease-in-out 0.6s infinite;
+  will-change: transform;
+}
+
+/* Scroll parallax utility layer */
+.parallax-item {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* Subtle pulsing status indicator dot */
+@keyframes wabi-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(106, 156, 137, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(106, 156, 137, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(106, 156, 137, 0);
+  }
+}
+
+.wabi-pulse-dot {
+  animation: wabi-pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Authentic budget wave animation matching the real app */
+@keyframes wabi-wave-scroll {
+  0% {
+    background-position-x: 0;
+  }
+  100% {
+    background-position-x: -400px;
+  }
+}
+
+.wabi-wave-fill {
+  background-color: rgba(106, 156, 137, 0.34);
+}
+
+.wabi-wave-fill::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 14px;
+  background-color: rgba(106, 156, 137, 0.42);
+  -webkit-mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14'%3e%3cpath d='M0 7 C 100 1, 100 13, 200 7 S 300 1, 400 7 L 400 14 L 0 14 Z' fill='black'/%3e%3c/svg%3e");
+  mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14'%3e%3cpath d='M0 7 C 100 1, 100 13, 200 7 S 300 1, 400 7 L 400 14 L 0 14 Z' fill='black'/%3e%3c/svg%3e");
+  -webkit-mask-size: 400px 14px;
+  mask-size: 400px 14px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  animation: wabi-wave-scroll 6s linear infinite;
+}
+
+/* Progressive scroll-reveal choreography (directional + scale + stagger) */
+html.js-reveal-ready .reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal-ready .reveal-left {
+  opacity: 0;
+  transform: translate3d(-24px, 0, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal-ready .reveal-right {
+  opacity: 0;
+  transform: translate3d(24px, 0, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal-ready .reveal-scale {
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal-ready .reveal.is-visible,
+html.js-reveal-ready .reveal-left.is-visible,
+html.js-reveal-ready .reveal-right.is-visible,
+html.js-reveal-ready .reveal-scale.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html.js-reveal-ready .reveal-delay {
+  --reveal-delay: 130ms;
+}
+
+.stagger-1 { --reveal-delay: 60ms; }
+.stagger-2 { --reveal-delay: 120ms; }
+.stagger-3 { --reveal-delay: 180ms; }
+.stagger-4 { --reveal-delay: 240ms; }
+.stagger-5 { --reveal-delay: 300ms; }
+.stagger-6 { --reveal-delay: 360ms; }
+
+/* Editorial hairline FAQ accordion */
+details.wabi-faq > summary {
+  list-style: none;
+}
+details.wabi-faq > summary::-webkit-details-marker {
+  display: none;
+}
+.wabi-faq-plus::before,
+.wabi-faq-plus::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 1.5px;
+  background-color: #5D8573;
+  transform: translateY(-50%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wabi-faq-plus::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.wabi-faq[open] .wabi-faq-plus::after {
+  transform: translateY(-50%) rotate(0deg);
+}
+
+/* Toggle switch for Docker configurator */
+.docker-toggle-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: #D2D9CE;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+.docker-toggle-track::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease;
+}
+input:checked + .docker-toggle-track {
+  background-color: #5D8573;
+}
+input:checked + .docker-toggle-track::after {
+  transform: translateX(18px);
+}
+
+/* ==========================================================================
+   Wabi-sabi Editorial Documentation Prose (.wabi-prose)
+   ========================================================================== */
+.wabi-prose {
+  color: #253536;
+  font-size: 0.96875rem;
+  line-height: 1.85;
+}
+
+.wabi-prose > :first-child {
+  margin-top: 0;
+}
+
+.wabi-prose h2 {
+  font-family: 'Noto Serif TC', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #263B3D;
+  line-height: 1.35;
+  margin-top: 2.5rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #DFDFD7;
+  scroll-margin-top: 108px;
+}
+
+.wabi-prose h3 {
+  font-family: 'Noto Serif TC', Georgia, serif;
+  font-size: 1.175rem;
+  font-weight: 700;
+  color: #263B3D;
+  line-height: 1.4;
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 108px;
+}
+
+.wabi-prose h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #263B3D;
+  margin-top: 1.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.wabi-prose p {
+  margin-top: 0.9rem;
+  margin-bottom: 0.9rem;
+  color: #36494B;
+}
+
+.wabi-prose strong {
+  color: #1B2C2E;
+  font-weight: 600;
+}
+
+.wabi-prose a {
+  color: #263B3D;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(93, 133, 115, 0.55);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.wabi-prose a:hover {
+  color: #5D8573;
+  text-decoration-color: #5D8573;
+}
+
+.wabi-prose ul,
+.wabi-prose ol {
+  margin-top: 0.9rem;
+  margin-bottom: 1.15rem;
+  padding-left: 1.45rem;
+}
+
+.wabi-prose ul {
+  list-style-type: disc;
+}
+
+.wabi-prose ol {
+  list-style-type: decimal;
+}
+
+.wabi-prose li {
+  margin-top: 0.42rem;
+  margin-bottom: 0.42rem;
+  color: #36494B;
+}
+
+.wabi-prose li::marker {
+  color: #5D8573;
+  font-weight: 600;
+}
+
+.wabi-prose hr {
+  margin: 2.25rem 0;
+  border: 0;
+  border-top: 1px solid #DFDFD7;
+}
+
+.wabi-prose blockquote {
+  margin: 1.4rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3.5px solid #6A9C89;
+  border-radius: 0 1rem 1rem 0;
+  background-color: #EEF3EB;
+  color: #263B3D;
+  font-size: 0.925rem;
+}
+
+.wabi-prose blockquote p {
+  margin: 0.35rem 0;
+  color: #263B3D;
+}
+
+.wabi-prose blockquote p:first-child {
+  margin-top: 0;
+}
+
+.wabi-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.wabi-prose :not(pre) > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84em;
+  background-color: #E9EDE5;
+  color: #263B3D;
+  padding: 0.16em 0.45em;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(38, 59, 61, 0.1);
+  word-break: break-word;
+}
+
+.wabi-prose .wabi-code-wrap {
+  position: relative;
+  margin: 1.35rem 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(38, 59, 61, 0.18);
+  background-color: #1B2A2B;
+  box-shadow: 0 6px 20px rgba(38, 59, 61, 0.08);
+}
+
+.wabi-prose pre {
+  margin: 1.35rem 0;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1rem;
+  background-color: #1B2A2B !important;
+  color: #DCE9E0;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  border: 1px solid rgba(38, 59, 61, 0.18);
+}
+
+.wabi-prose .wabi-code-wrap pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding-top: 2.55rem;
+}
+
+.wabi-prose pre code {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.wabi-prose .wabi-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.4rem 0;
+  border-radius: 1rem;
+  border: 1px solid #DFDFD7;
+  background-color: #FFFFFF;
+}
+
+.wabi-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.wabi-prose thead {
+  background-color: #EFF2EC;
+}
+
+.wabi-prose th {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: #263B3D;
+  border-bottom: 1px solid #DFDFD7;
+  white-space: nowrap;
+}
+
+.wabi-prose td {
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid #ECECE5;
+  color: #36494B;
+  vertical-align: top;
+}
+
+.wabi-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.wabi-prose tbody tr:hover {
+  background-color: #FAFAF6;
+}
+
+.docs-toc-link.is-active {
+  color: #263B3D;
+  font-weight: 600;
+  border-left-color: #5D8573;
+  background-color: rgba(233, 237, 229, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .wabi-wave-fill::before,
+  .headline-accent::after,
+  .wabi-float-a,
+  .wabi-float-b,
+  .wabi-pulse-dot {
+    animation: none !important;
+  }
+  html.js-reveal-ready .reveal,
+  html.js-reveal-ready .reveal-left,
+  html.js-reveal-ready .reveal-right,
+  html.js-reveal-ready .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

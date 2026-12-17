@@ -1,0 +1,252 @@
+---
+import '../styles/global.css';
+import { siteConfig, getLocalizedPath, getAbsoluteUrl, type Locale, type PageSlug } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  page: PageSlug;
+  title: string;
+  description: string;
+  enableAutoLocaleRedirect?: boolean;
+  pathOverride?: {
+    zhPath: string;
+    enPath: string;
+  };
+}
+
+const { locale, page, title, description, enableAutoLocaleRedirect = false, pathOverride } = Astro.props;
+const dict = getDictionary(locale);
+
+const zhPath = pathOverride ? pathOverride.zhPath : getLocalizedPath('zh-TW', page);
+const enPath = pathOverride ? pathOverride.enPath : getLocalizedPath('en', page);
+const currentPath = locale === 'zh-TW' ? zhPath : enPath;
+
+const canonicalUrl = getAbsoluteUrl(currentPath);
+const zhUrl = getAbsoluteUrl(zhPath);
+const enUrl = getAbsoluteUrl(enPath);
+const ogImageUrl = getAbsoluteUrl('/banner.png');
+
+const softwareJsonLd =
+  page === ''
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: dict.brandName,
+        alternateName: locale === 'zh-TW' ? 'Easy Accounting' : '輕鬆記帳',
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'Android, Web (PWA)',
+        softwareVersion: siteConfig.version,
+        url: canonicalUrl,
+        image: ogImageUrl,
+        description,
+        license: 'https://opensource.org/licenses/MIT',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: locale === 'zh-TW' ? 'TWD' : 'USD',
+        },
+        author: {
+          '@type': 'Person',
+          name: locale === 'zh-TW' ? siteConfig.brand.authorZh : siteConfig.brand.authorEn,
+          url: siteConfig.links.github,
+        },
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang={dict.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.brand.authorZh} />
+    <meta name="theme-color" content="#F7F7F2" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-Hant" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={dict.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={locale === 'zh-TW' ? 'zh_TW' : 'en_US'} />
+    <meta property="og:locale:alternate" content={locale === 'zh-TW' ? 'en_US' : 'zh_TW'} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {softwareJsonLd && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
+    )}
+
+    <!-- Progressive reveal activation (keeps content visible if JS disabled or reduced-motion) -->
+    <script is:inline>
+      (function () {
+        try {
+          if (
+            'IntersectionObserver' in window &&
+            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          ) {
+            document.documentElement.classList.add('js-reveal-ready');
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    {enableAutoLocaleRedirect && locale === 'zh-TW' && (
+      <script is:inline>
+        (function () {
+          try {
+            var ua = navigator.userAgent || '';
+            if (/bot|crawl|spider|slurp|google|bing|yahoo|duckduckbot|baiduspider|yandex|facebookexternalhit|twitterbot|line|lighthouse|headless/i.test(ua)) {
+              return;
+            }
+            var saved = window.localStorage.getItem('jijun_lp_locale');
+            if (saved === 'zh-TW' || saved === 'en') return;
+            var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
+              .map(function (l) { return String(l).toLowerCase(); });
+            var prefersZh = langs.some(function (l) { return l.indexOf('zh') === 0; });
+            if (!prefersZh && langs.length > 0) {
+              window.location.replace('/en/' + (window.location.hash || ''));
+            }
+          } catch (_) {}
+        })();
+      </script>
+    )}
+  </head>
+  <body id="top" class="min-h-screen flex flex-col bg-wabi-bg text-wabi-text-primary antialiased selection:bg-wabi-accent/35">
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+    <slot />
+
+    <!-- Unified motion engine: directional scroll reveals, GPU parallax, & live GitHub star badge sync -->
+    <script is:inline define:vars={{ githubRepo: siteConfig.github.repo }}>
+      (function () {
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var revealSelector = '.reveal, .reveal-left, .reveal-right, .reveal-scale';
+        var revealEls = Array.prototype.slice.call(document.querySelectorAll(revealSelector));
+
+        // Auto-assign gentle stagger delays for marked containers
+        document.querySelectorAll('[data-stagger]').forEach(function (group) {
+          var step = parseInt(group.getAttribute('data-stagger') || '75', 10);
+          var children = group.querySelectorAll(revealSelector);
+          children.forEach(function (child, idx) {
+            if (!child.style.getPropertyValue('--reveal-delay')) {
+              child.style.setProperty('--reveal-delay', Math.min(idx * step, 360) + 'ms');
+            }
+          });
+        });
+
+        // 1. Directional Scroll Reveals
+        var checkVisible = function () {
+          var vh = window.innerHeight || 900;
+          revealEls.forEach(function (el) {
+            if (el.classList.contains('is-visible')) return;
+            var rect = el.getBoundingClientRect();
+            if (rect.top < vh * 0.96 && rect.bottom > 0) {
+              el.classList.add('is-visible');
+            }
+          });
+        };
+
+        if (!reduceMotion && document.documentElement.classList.contains('js-reveal-ready') && 'IntersectionObserver' in window) {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+          );
+          revealEls.forEach(function (el) { io.observe(el); });
+          window.addEventListener('scroll', checkVisible, { passive: true });
+          checkVisible();
+        } else {
+          revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+        }
+
+        // 2. Smooth rAF-throttled Scroll Parallax for [data-parallax] elements
+        var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+        if (!reduceMotion && parallaxEls.length) {
+          var ticking = false;
+          var updateParallax = function () {
+            ticking = false;
+            var vh = window.innerHeight || 900;
+            parallaxEls.forEach(function (el) {
+              var speed = parseFloat(el.getAttribute('data-parallax') || '0.08');
+              var rect = el.getBoundingClientRect();
+              if (rect.bottom < -120 || rect.top > vh + 120) return;
+              var centerOffset = rect.top + rect.height / 2 - vh / 2;
+              var shift = Math.max(-38, Math.min(38, centerOffset * speed));
+              el.style.setProperty('--parallax-y', shift.toFixed(1) + 'px');
+            });
+          };
+          var onParallaxScroll = function () {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(updateParallax);
+            }
+          };
+          window.addEventListener('scroll', onParallaxScroll, { passive: true });
+          updateParallax();
+        }
+
+        // 3. Cached client refresh for live GitHub star count badges (non-blocking, 30m TTL)
+        var starEls = Array.prototype.slice.call(document.querySelectorAll('[data-github-stars]'));
+        if (starEls.length && githubRepo) {
+          var applyStars = function (count) {
+            if (typeof count !== 'number' || !isFinite(count) || count < 0) return;
+            var formatted = count >= 1000 ? (count / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(count);
+            starEls.forEach(function (el) { el.textContent = formatted; });
+          };
+          try {
+            var cacheKey = 'jijun_gh_stars_' + githubRepo;
+            var cachedRaw = window.sessionStorage.getItem(cacheKey);
+            if (cachedRaw) {
+              var cached = JSON.parse(cachedRaw);
+              if (cached && typeof cached.stars === 'number' && Date.now() - (cached.ts || 0) < 1800000) {
+                applyStars(cached.stars);
+                return;
+              }
+            }
+            if (window.fetch) {
+              window.fetch('https://api.github.com/repos/' + githubRepo, {
+                headers: { Accept: 'application/vnd.github+json' },
+              })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                  if (data && typeof data.stargazers_count === 'number') {
+                    applyStars(data.stargazers_count);
+                    try {
+                      window.sessionStorage.setItem(
+                        cacheKey,
+                        JSON.stringify({ stars: data.stargazers_count, ts: Date.now() })
+                      );
+                    } catch (_) {}
+                  }
+                })
+                .catch(function () {});
+            }
+          } catch (_) {}
+        }
+      })();
+    </script>
+  </body>
+</html>

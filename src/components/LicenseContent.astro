@@ -1,0 +1,99 @@
+---
+import { getLocalizedPath, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const l = dict.licensePage;
+const homeHref = getLocalizedPath(locale, '');
+
+const mitLicenseText = `MIT License
+
+Copyright (c) 2023 ADT109119
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
+---
+
+<main class="flex-1 pt-28 pb-16 sm:pt-32 sm:pb-20">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <a
+      href={homeHref}
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-wabi-text-secondary hover:text-wabi-primary transition-colors mb-8"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+      </svg>
+      <span>{l.backHome}</span>
+    </a>
+
+    <article class="rounded-3xl border border-wabi-border bg-wabi-surface p-6 sm:p-10 shadow-wabi-sm space-y-8">
+      <header class="space-y-3 border-b border-wabi-border pb-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-wabi-income">
+          {l.badge}
+        </p>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-wabi-primary">
+          {l.title}
+        </h1>
+        <p class="text-sm sm:text-base leading-relaxed text-wabi-text-secondary">
+          {l.subtitle}
+        </p>
+        <div class="pt-2 text-xs sm:text-sm text-wabi-text-primary space-y-0.5">
+          <p class="font-semibold">{l.projectLabel}</p>
+          <p class="text-wabi-text-secondary">{l.copyrightLine}</p>
+        </div>
+      </header>
+
+      <!-- MIT License -->
+      <section class="space-y-3">
+        <h2 class="font-serif text-lg sm:text-xl font-bold text-wabi-primary">{l.mitHeading}</h2>
+        <p class="text-sm text-wabi-text-secondary">{l.mitIntro}</p>
+        <pre class="rounded-2xl border border-wabi-border bg-wabi-bg p-4 sm:p-5 text-xs leading-relaxed font-mono text-wabi-text-primary overflow-x-auto whitespace-pre-wrap">{mitLicenseText}</pre>
+      </section>
+
+      <!-- Visual Assets Exception -->
+      <section class="space-y-3 rounded-2xl border border-wabi-accent/50 bg-wabi-accent/10 p-5 sm:p-6">
+        <h2 class="text-base sm:text-lg font-bold text-wabi-primary">{l.assetsHeading}</h2>
+        {l.assetsBody.map((paragraph) => (
+          <p class="text-sm leading-relaxed text-wabi-text-primary/90">{paragraph}</p>
+        ))}
+      </section>
+
+      <!-- Third Party Libraries -->
+      <section class="space-y-4">
+        <h2 class="font-serif text-lg sm:text-xl font-bold text-wabi-primary">{l.thirdPartyHeading}</h2>
+        <p class="text-sm text-wabi-text-secondary">{l.thirdPartyIntro}</p>
+        <div class="divide-y divide-wabi-border rounded-2xl border border-wabi-border bg-wabi-paper overflow-hidden">
+          {l.libraries.map((lib) => (
+            <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="text-sm font-semibold text-wabi-primary">
+                  {lib.name}
+                  <span class="ml-2 inline-block rounded-full bg-wabi-surface border border-wabi-border px-2 py-0.5 text-[11px] font-medium text-wabi-text-secondary">
+                    {lib.license}
+                  </span>
+                </p>
+                <p class="text-xs text-wabi-text-secondary">{lib.copyright}</p>
+              </div>
+              <a
+                href={lib.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-semibold text-wabi-primary underline hover:text-wabi-income shrink-0"
+              >
+                License ↗
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+    </article>
+  </div>
+</main>

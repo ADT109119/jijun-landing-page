@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import LicenseContent from '../../components/LicenseContent.astro';
+import Footer from '../../components/Footer.astro';
+import { getDictionary } from '../../i18n';
+
+const dict = getDictionary('en');
+---
+
+<BaseLayout
+  locale="en"
+  page="license"
+  title={dict.seo.licenseTitle}
+  description={dict.seo.licenseDescription}
+>
+  <Navbar locale="en" page="license" />
+  <LicenseContent locale="en" />
+  <Footer locale="en" />
+</BaseLayout>

@@ -1,0 +1,31 @@
+{
+  "name": "jijun-landing-page",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "輕鬆記帳（Easy Accounting）官方雙語 Landing Page 與 Google Play 上架網站",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/noto-sans-tc": "^5.2.5",
+    "@fontsource/noto-serif-tc": "^5.2.5",
+    "astro": "^5.7.0",
+    "tailwindcss": "^3.4.19",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  }
+}

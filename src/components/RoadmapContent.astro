@@ -1,0 +1,306 @@
+---
+import { siteConfig, getLocalizedPath, type Locale } from '../config/site';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const r = dict.roadmapPage;
+const homeHref = getLocalizedPath(locale, '');
+
+const counts = {
+  all: r.milestones.length,
+  now: r.milestones.filter((m) => m.status === 'now').length,
+  next: r.milestones.filter((m) => m.status === 'next').length,
+  shipped: r.milestones.filter((m) => m.status === 'shipped').length,
+};
+---
+
+<main class="flex-1 pt-28 pb-20 sm:pt-32 sm:pb-28">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
+    <!-- Top Back Link -->
+    <a
+      href={homeHref}
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-wabi-text-secondary hover:text-wabi-primary transition-colors reveal"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+      </svg>
+      <span>{r.backHome}</span>
+    </a>
+
+    <!-- Editorial Header Card -->
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-wabi-border pb-10 reveal">
+      <div class="lg:col-span-8 space-y-4">
+        <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+          <span class="inline-block h-2 w-2 rounded-full bg-wabi-income wabi-pulse-dot"></span>
+          <span>{r.badge}</span>
+        </p>
+        <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-tight text-wabi-primary leading-[1.24]">
+          <span>{r.titleLine1}</span>
+          <span class="headline-accent text-wabi-primary">{r.titleAccent}</span>
+        </h1>
+        <p class="max-w-2xl text-sm sm:text-base leading-relaxed text-wabi-text-secondary">
+          {r.subtitle}
+        </p>
+      </div>
+
+      <!-- Brand Banner Lockup from Reference 2 -->
+      <div class="lg:col-span-4 flex lg:justify-end">
+        <div class="rounded-2.5xl border border-wabi-border bg-white p-4 shadow-wabi-sm w-full max-w-[280px]">
+          <img
+            src="/banner.png"
+            alt={dict.brandName}
+            width="280"
+            height="92"
+            class="w-full h-auto object-contain"
+          />
+          <div class="mt-3 pt-2.5 border-t border-wabi-border/80 flex items-center justify-between text-[11px] text-wabi-text-secondary">
+            <span>Current Release</span>
+            <span class="font-mono font-semibold text-wabi-primary">v{siteConfig.version}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap items-center justify-between gap-4 reveal">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter roadmap milestones by status">
+        {r.filters.map((f, idx) => (
+          <button
+            type="button"
+            data-roadmap-filter={f.key}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class:list={[
+              'roadmap-filter-btn inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer',
+              idx === 0
+                ? 'border-wabi-primary bg-wabi-primary text-white shadow-wabi-sm'
+                : 'border-wabi-border bg-white text-wabi-text-secondary hover:border-wabi-primary/35 hover:text-wabi-primary',
+            ]}
+          >
+            <span>{f.label}</span>
+            <span class:list={['rounded-full px-1.5 py-0.5 text-[10px] font-mono', idx === 0 ? 'bg-white/20 text-white' : 'bg-wabi-bg text-wabi-text-secondary']}>
+              {counts[f.key]}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Status Legend -->
+      <div class="flex flex-wrap items-center gap-4 text-xs text-wabi-text-secondary">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-wabi-income wabi-pulse-dot"></span>
+          <span>{r.statusLabels.now}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-wabi-accent-deep"></span>
+          <span>{r.statusLabels.next}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-wabi-primary"></span>
+          <span>{r.statusLabels.shipped}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Scroll-Linked Vertical Timeline -->
+    <section id="roadmap-timeline" class="relative pl-7 sm:pl-12 space-y-6" data-stagger="70">
+      <!-- Static track line -->
+      <div aria-hidden="true" class="absolute left-[11px] sm:left-[19px] top-3 bottom-3 w-[2px] rounded-full bg-wabi-border"></div>
+      <!-- Scroll-driven active fill line -->
+      <div
+        id="roadmap-progress-line"
+        aria-hidden="true"
+        class="absolute left-[11px] sm:left-[19px] top-3 w-[2px] rounded-full bg-gradient-to-b from-wabi-income via-wabi-accent-deep to-wabi-primary transition-[height] duration-150 ease-out"
+        style="height: 0%;"
+      ></div>
+
+      {r.milestones.map((item) => {
+        const isNow = item.status === 'now';
+        const isNext = item.status === 'next';
+        const badgeStyle = isNow
+          ? 'bg-wabi-income/15 text-wabi-sage-accent border-wabi-income/30'
+          : isNext
+            ? 'bg-wabi-sand-soft text-wabi-accent-deep border-wabi-accent/40'
+            : 'bg-wabi-sage-soft/70 text-wabi-primary border-wabi-border';
+        const dotStyle = isNow
+          ? 'bg-wabi-income ring-4 ring-wabi-income/20 wabi-pulse-dot'
+          : isNext
+            ? 'bg-wabi-accent-deep ring-4 ring-wabi-accent/25'
+            : 'bg-wabi-primary ring-4 ring-wabi-primary/15';
+
+        return (
+          <article
+            id={item.id}
+            data-roadmap-card
+            data-status={item.status}
+            class="reveal relative rounded-3xl border border-wabi-border bg-white p-6 sm:p-7 shadow-wabi-sm transition-all duration-300 hover:-translate-y-1 hover:border-wabi-sage-accent/45 hover:shadow-wabi-md"
+          >
+            <!-- Timeline Node Dot -->
+            <span
+              aria-hidden="true"
+              class:list={[
+                'absolute -left-[23px] sm:-left-[35px] top-7 h-3.5 w-3.5 rounded-full border-2 border-white',
+                dotStyle,
+              ]}
+            ></span>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class:list={['inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', badgeStyle]}>
+                  {r.statusLabels[item.status]}
+                </span>
+                <span class="text-xs font-mono font-semibold text-wabi-text-secondary tracking-wider">
+                  {item.phaseLabel}
+                </span>
+              </div>
+              <span class="text-xs font-mono text-wabi-accent-deep font-semibold">
+                {item.timeframe}
+              </span>
+            </div>
+
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-wabi-primary leading-snug">
+              {item.title}
+            </h2>
+
+            <p class="mt-2.5 text-sm sm:text-[15px] text-wabi-text-secondary leading-relaxed">
+              {item.summary}
+            </p>
+
+            <ul class="mt-4 space-y-2">
+              {item.highlights.map((hl) => (
+                <li class="flex items-start gap-2.5 text-sm text-wabi-text-primary leading-relaxed">
+                  <span class="mt-1 flex h-4 w-4 items-center justify-center rounded-full bg-wabi-sage-soft text-wabi-sage-accent shrink-0">
+                    <svg class="h-2.5 w-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.333a1 1 0 0 1-1.422 0L4.29 10.29a1 1 0 1 1 1.42-1.408l3.038 3.07 6.542-6.655a1 1 0 0 1 1.414-.007Z" clip-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span>{hl}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-5 pt-4 border-t border-wabi-border/70 flex flex-wrap gap-1.5">
+              {item.tags.map((tag) => (
+                <span class="rounded-full bg-wabi-bg border border-wabi-border px-2.5 py-0.5 text-[11px] font-mono text-wabi-text-secondary">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <!-- Open Feedback CTA Card -->
+    <section class="wabi-hero-wash rounded-3xl border border-wabi-border p-7 sm:p-10 shadow-wabi-sm reveal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-wabi-sage-accent">
+            {r.feedbackEyebrow}
+          </p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-wabi-primary">
+            {r.feedbackTitle}
+          </h2>
+          <p class="text-sm sm:text-[15px] text-wabi-text-secondary leading-relaxed">
+            {r.feedbackDesc}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <a
+            href={siteConfig.links.githubIssues}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full bg-wabi-primary px-5 py-3 text-sm font-semibold text-white shadow-wabi-sm hover:bg-wabi-primary-deep hover:-translate-y-0.5 transition-all"
+          >
+            <span>{r.feedbackIssueBtn}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href={siteConfig.links.githubReleases}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full border border-wabi-border bg-white px-5 py-3 text-sm font-semibold text-wabi-primary shadow-wabi-sm hover:border-wabi-primary/40 transition-colors"
+          >
+            <span>{r.feedbackReleasesBtn}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script is:inline>
+  (function () {
+    // 1. Roadmap status filter pills
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-roadmap-filter]'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-roadmap-card]'));
+
+    var updateTimelineProgress = function () {
+      var container = document.getElementById('roadmap-timeline');
+      var bar = document.getElementById('roadmap-progress-line');
+      if (!container || !bar) return;
+      var rect = container.getBoundingClientRect();
+      var vh = window.innerHeight || 900;
+      var total = rect.height;
+      if (total <= 0) return;
+      var scrolled = vh * 0.62 - rect.top;
+      var pct = Math.max(0, Math.min(100, (scrolled / total) * 100));
+      bar.style.height = pct.toFixed(1) + '%';
+    };
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-roadmap-filter') || 'all';
+        filterBtns.forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('border-wabi-primary', active);
+          b.classList.toggle('bg-wabi-primary', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('hover:text-white', active);
+          b.classList.toggle('shadow-wabi-sm', active);
+          b.classList.toggle('border-wabi-border', !active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-wabi-text-secondary', !active);
+          b.classList.toggle('hover:text-wabi-primary', !active);
+          var badge = b.querySelector('span:last-child');
+          if (badge) {
+            badge.classList.toggle('bg-white/20', active);
+            badge.classList.toggle('text-white', active);
+            badge.classList.toggle('bg-wabi-bg', !active);
+            badge.classList.toggle('text-wabi-text-secondary', !active);
+          }
+        });
+
+        cards.forEach(function (card) {
+          var status = card.getAttribute('data-status');
+          var visible = key === 'all' || status === key;
+          card.classList.toggle('hidden', !visible);
+          if (visible) card.classList.add('is-visible');
+        });
+        updateTimelineProgress();
+      });
+    });
+
+    // 2. Scroll-linked timeline fill line
+    var ticking = false;
+    var onScroll = function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          ticking = false;
+          updateTimelineProgress();
+        });
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateTimelineProgress();
+  })();
+</script>
