@@ -13,10 +13,10 @@ export const siteConfig = {
   webAppUrl: 'https://jijun.the-walking-fish.com',
 
   /** 目前穩定版本號（以徽章低調標示） */
-  version: '2.1.9.6',
+  version: '2.1.10.2',
 
   /** Android Package ID */
-  androidPackageId: 'com.walkingfish.easyaccounting',
+  androidPackageId: 'com.thewalkingfish.jijun',
 
   /**
    * Google Play 上架狀態集中控制：
@@ -26,7 +26,7 @@ export const siteConfig = {
    */
   playStore: {
     status: 'coming_soon' as PlayStoreStatus,
-    url: 'https://play.google.com/store/apps/details?id=com.walkingfish.easyaccounting',
+    url: 'https://play.google.com/store/apps/details?id=com.thewalkingfish.jijun',
   },
 
   brand: {

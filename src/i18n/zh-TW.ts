@@ -10,7 +10,7 @@ export const zhTW: SiteDictionary = {
       '資料留在自己裝置的現代化記帳工具。支援端側 AI 離線語音記帳、信用卡即時／已出帳分離與真實分期、退休蒙地卡羅模擬、Android 桌面載具 Widget、Google Drive 共用帳本與 Docker 純自架同步。核心功能永久免費、無月費訂閱。',
     roadmapTitle: '產品路線圖（Roadmap）— 輕鬆記帳',
     roadmapDescription:
-      '查看「輕鬆記帳」從 v2.0 至 v2.1.9.6 的真實演進軌跡、Google Play 上架與端側 AI 進行中項目，以及多語言與更多分析圖表等未來規劃。',
+      '查看「輕鬆記帳」從 v2.0 至 v2.1.10.2 的真實演進軌跡、Google Play 上架與端側 AI Protocol v2.1 進行中項目，以及多語言與更多分析圖表等未來規劃。',
     privacyTitle: '隱私權政策 — 輕鬆記帳',
     privacyDescription:
       '了解「輕鬆記帳」如何以本機優先架構保護您的財務隱私，包含端側離線 AI、Google Drive 漸進授權、Docker 自架同步、裝置權限用途與完整資料刪除指引。',
@@ -447,27 +447,27 @@ export const zhTW: SiteDictionary = {
         timeframe: '2026 Q4 – 進行中',
         title: 'Google Play 商店 Android 原生正式上架',
         summary:
-          '完成 Capacitor 原生封裝、4 款 Android 桌面 Widget（發票載具條碼、今日收支與預算、快速分類、月曆金流）穩定性驗證與 Google Play Data Safety 合規送審。',
+          '已完成原生 SQLite 持久化儲存與 5 款 Android 桌面 Widget（新增計算機直接記帳小工具，並支援發票載具條碼、預算進度、快速分類、月曆金流動態主題同步），正進行 Google Play Data Safety 與廣告隱私選項合規送審。',
         highlights: [
-          '補齊獨立雙語隱私權政策、資料刪除指引與權限最小化審查',
-          '優化 Android 原生鍵盤安全間距、本地通知與離線啟動速度',
+          '補齊獨立雙語隱私權政策、資料清除／刪除指引與權限最小化審查',
+          '完成 Android 原生 SQLite 資料庫遷移、啟動畫面與 Google 登入修復',
           '確保網頁版 PWA 與 Google Play 版 100% 無縫資料互通',
         ],
-        tags: ['Android', 'Google Play', 'Widgets'],
+        tags: ['Android', 'Google Play', '5 Widgets', 'SQLite'],
       },
       {
         id: 'on-device-ai-refinement',
         status: 'now',
         phaseLabel: 'NOW · 持續優化',
         timeframe: '持續推進',
-        title: '端側離線 AI 記帳精準度與輕量化演進',
+        title: '端側離線 AI Protocol v2.1 與收據辨識演進',
         summary:
-          '持續迭代 Protocol v2 工具調用協議與 58M 量化小模型（wllama / WASM），提升台灣日常口語、複數品項與帳戶別名的離線識別表現。',
+          '推進 Protocol v2.1 多工具與多筆動作清單、收據辨識與功能開關降級，搭配 v5 自訂 LLM 資料增強管線與 58M 量化小模型（wllama / WASM），持續提升台灣日常口語的離線識別表現。',
         highlights: [
-          '強化語意守門與離線規則降級覆蓋更多台灣日常消費說法',
+          '擴充多筆動作清單解析、收據辨識與更完整的離線規則降級覆蓋',
           '優化 OPFS 本機模型快取管理與版本更新體驗',
         ],
-        tags: ['On-Device AI', 'WASM', 'Protocol v2'],
+        tags: ['On-Device AI', 'WASM', 'Protocol v2.1'],
       },
       {
         id: 'i18n-in-app',
@@ -512,9 +512,24 @@ export const zhTW: SiteDictionary = {
         tags: ['Plugins', 'Themes', 'Docker Self-Host'],
       },
       {
+        id: 'v2-1-10',
+        status: 'shipped',
+        phaseLabel: 'SHIPPED · v2.1.9.7 – v2.1.10.2',
+        timeframe: '2026.12',
+        title: 'Android 計算機小工具、原生 SQLite 與隱私／同步強化',
+        summary:
+          '推出全新 Android 桌面計算機直接記帳小工具與行事曆升級（5 款 Widget 同步跟隨主題配色）、Android 原生 SQLite 持久化儲存層、完整資料清除功能與共用帳本同步隔離。',
+        highlights: [
+          '桌面免開 App 直接四則運算記帳、切換日期與滑動選分類，回 App 自動匯入',
+          '設定頁新增清空帳本／恢復原廠／刪除雲端備份，備份補齊偏好設定與聯絡人頭像',
+          '自架模式支援僅限 CLI 管理帳號、跨網域同步修復、介面手感與寵物外掛大幅升級',
+        ],
+        tags: ['v2.1.10.2', 'SQLite', '5 Widgets', 'Privacy'],
+      },
+      {
         id: 'v2-1-9',
         status: 'shipped',
-        phaseLabel: 'SHIPPED · v2.1.9.x',
+        phaseLabel: 'SHIPPED · v2.1.9.0 – v2.1.9.6',
         timeframe: '2026.11 – 2026.12',
         title: 'Docker 純自架伺服器、退休歷史重演與全站安全加固',
         summary:

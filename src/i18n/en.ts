@@ -10,7 +10,7 @@ export const en: SiteDictionary = {
       'A calm, privacy-first personal finance app with zero subscription paywalls. Features on-device offline AI voice entry, true credit card billing & installments, Monte Carlo retirement simulation, Android widgets, Google Drive shared ledgers, and Docker self-hosted sync.',
     roadmapTitle: 'Product Roadmap — Easy Accounting',
     roadmapDescription:
-      'Explore Easy Accounting’s transparent product roadmap: Google Play Android launch, on-device AI improvements, upcoming multi-language support and charts, plus our real shipped history since v2.0.',
+      'Explore Easy Accounting’s transparent product roadmap through v2.1.10.2: Google Play Android launch, on-device AI Protocol v2.1 improvements, upcoming multi-language support and charts, plus our real shipped history since v2.0.',
     privacyTitle: 'Privacy Policy — Easy Accounting',
     privacyDescription:
       'Learn how Easy Accounting protects your financial privacy with local-first IndexedDB storage, on-device offline AI, progressive Google Drive scopes, optional Docker self-hosting, and complete data deletion instructions.',
@@ -448,27 +448,27 @@ export const en: SiteDictionary = {
         timeframe: '2026 Q4 – In Progress',
         title: 'Official Google Play Android Store Release',
         summary:
-          'Finalizing native Capacitor Android packaging, validating all 4 home-screen widgets (e-invoice carrier barcode, daily balance & budget, quick shortcuts, calendar cash flow), and completing Google Play Data Safety review.',
+          'Completed native SQLite persistent storage and all 5 Android home-screen widgets (including the new calculator quick-entry widget, e-invoice carrier barcode, daily balance & budget, quick shortcuts, and theme-synced calendar cash flow); finalizing Google Play Data Safety and ad-privacy compliance review.',
         highlights: [
-          'Dedicated bilingual Privacy Policy, Data Deletion guide, and least-privilege review',
-          'Refined Android safe-area inset handling, local reminders, and fast offline launch',
+          'Dedicated bilingual Privacy Policy, in-app data clearing/deletion guide, and least-privilege review',
+          'Shipped Android native SQLite storage migration, splash screen polish, and Google Sign-In fix',
           '100% seamless data parity between Web PWA and Google Play Android builds',
         ],
-        tags: ['Android', 'Google Play', 'Widgets'],
+        tags: ['Android', 'Google Play', '5 Widgets', 'SQLite'],
       },
       {
         id: 'on-device-ai-refinement',
         status: 'now',
         phaseLabel: 'NOW · ITERATING',
         timeframe: 'Ongoing',
-        title: 'On-Device Offline AI Accuracy & Compactness',
+        title: 'On-Device Offline AI Protocol v2.1 & Receipt Recognition',
         summary:
-          'Continuing to refine Protocol v2 tool-calling schemas and our quantized 58M WASM language model (wllama) for sharper colloquial expense recognition and lighter local footprints.',
+          'Advancing Protocol v2.1 multi-tool / multi-action schemas, receipt recognition, and graceful feature-flag fallbacks alongside our v5 custom LLM data pipeline and quantized 58M WASM model (wllama).',
         highlights: [
-          'Stronger semantic guardrails and deterministic rule fallback coverage',
+          'Expanded multi-action parsing, receipt scanning, and deterministic rule fallback coverage',
           'Smoother OPFS local model cache management and version check updates',
         ],
-        tags: ['On-Device AI', 'WASM', 'Protocol v2'],
+        tags: ['On-Device AI', 'WASM', 'Protocol v2.1'],
       },
       {
         id: 'i18n-in-app',
@@ -513,9 +513,24 @@ export const en: SiteDictionary = {
         tags: ['Plugins', 'Themes', 'Docker Self-Host'],
       },
       {
+        id: 'v2-1-10',
+        status: 'shipped',
+        phaseLabel: 'SHIPPED · v2.1.9.7 – v2.1.10.2',
+        timeframe: '2026.12',
+        title: 'Android Calculator Widget, Native SQLite & Sync Isolation',
+        summary:
+          'Released the new Android desktop calculator quick-entry widget, upgraded theme-synced calendar widget across all 5 widgets, native SQLite persistent storage, full data-wiping controls, and strict shared-ledger sync isolation.',
+        highlights: [
+          'Log expenses directly from the home screen with arithmetic expressions, date switching, and category shortcuts',
+          'Added ledger clear, factory reset, and cloud backup deletion in Settings; backups now preserve preferences and avatars',
+          'Added CLI-only self-host admin mode, cross-origin sync fixes, UI/stats refinements, and major pet plugin update',
+        ],
+        tags: ['v2.1.10.2', 'SQLite', '5 Widgets', 'Privacy'],
+      },
+      {
         id: 'v2-1-9',
         status: 'shipped',
-        phaseLabel: 'SHIPPED · v2.1.9.x',
+        phaseLabel: 'SHIPPED · v2.1.9.0 – v2.1.9.6',
         timeframe: '2026.11 – 2026.12',
         title: 'Docker Self-Hosted Sync, Historical Retirement Sim & Hardening',
         summary:

@@ -2,6 +2,9 @@
 dist/
 .astro/
 
+# local git worktrees
+.worktrees/
+
 # dependencies
 node_modules/
 
