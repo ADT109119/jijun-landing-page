@@ -5,7 +5,7 @@ locale: en
 docSlug: faq-troubleshooting
 category: support
 order: 7
-keywords: [FAQ, troubleshooting, CORS, Mixed Content, "403", "401", AI model, OPFS, migration]
+keywords: [FAQ, troubleshooting, data loss, missing data, IndexedDB, eviction, low storage, persist, SQLite, CORS, Mixed Content, "403", "401", AI model, OPFS, migration]
 ---
 
 ## General Usage & Data Migration
@@ -16,7 +16,24 @@ keywords: [FAQ, troubleshooting, CORS, Mixed Content, "403", "401", AI model, OP
 2. **Offline JSON Transfer**: Export a JSON backup from **Settings → Data Management** on Web and import it on Android.
 
 ### Why did my ledger appear empty after switching browsers or using Incognito mode?
-Easy Accounting stores data locally inside the active browser’s `IndexedDB`. Private/Incognito sessions wipe storage on exit, and separate browsers do not share `IndexedDB`. Avoid using Incognito mode for daily tracking and keep periodic JSON backups or enable cloud sync.
+Easy Accounting Web stores data locally inside the active browser’s `IndexedDB`. Private/Incognito sessions wipe storage on exit, and separate browsers do not share `IndexedDB`. Avoid using Incognito mode for daily tracking and keep periodic JSON backups or enable cloud sync.
+
+### Can Web App (IndexedDB) data be deleted automatically when my phone is nearly full? How do I prevent it?
+**Yes, there is a small chance — and you can virtually eliminate the risk with a few simple steps.**
+
+The Web App (PWA) stores your ledger inside browser `IndexedDB`. When your phone or computer is **nearly out of storage**, most browsers (Chrome, Edge, Brave, Safari) perform automatic *storage eviction* and purge non-persistent website data — including `IndexedDB`. On iOS Safari, un-installed websites that aren’t opened for ~7 days may also have script-writable storage cleared.
+
+**Built-in protections in Easy Accounting:**
+- **Automatic Persistent Storage Request**: On every launch, the Web App calls `navigator.storage.persist()` to ask your browser to protect this origin from automatic eviction (approval depends on browser heuristics and PWA installation).
+- **Native SQLite on Android (since v2.1.9.7)**: The native Android app moved from WebView `IndexedDB` to native SQLite (`WAL`), isolating your data from browser cache eviction.
+
+**Recommended solutions to stay protected:**
+1. **Install the Web App as a PWA (Add to Home Screen)**: Installed PWAs receive stronger retention guarantees in Chromium and bypass Safari’s 7-day un-installed site purge.
+2. **Maintain free device storage**: Avoid leaving your phone nearly 100% full so the OS and browser aren’t forced into aggressive cache eviction.
+3. **Enable automatic cloud backup / sync**: Connect personal **Google Drive** (private `appDataFolder`) or your **Docker self-hosted sync server** under **Settings → Cloud Backup & Sync** so you can restore instantly if local storage is ever wiped.
+4. **Export periodic JSON backups**: Save an offline JSON snapshot from **Settings → Data Management** to your computer or cloud storage.
+5. **Use the native Android app if you’re on Android**: Google Play’s native SQLite storage offers the strongest local durability.
+6. **If your data appears missing**: First verify you aren’t in a different browser or Private/Incognito tab, and **avoid overwriting cloud backups with an empty ledger**. Restore from Google Drive, your self-hosted server, or a saved JSON backup instead.
 
 ### Does on-device AI voice logging require an internet connection?
 Only **once** during the initial download of the compact 58M quantized model into local OPFS cache. Once cached, inference runs completely offline via WebAssembly. You can clear the model cache anytime in Settings and still rely on the deterministic offline rule parser.

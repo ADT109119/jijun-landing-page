@@ -18,6 +18,8 @@ Choose the privacy and synchronization model that fits your workflow best:
 | **Google Drive** | Your personal Google Drive | Google Account | Supported | Supported |
 | **Docker Self-Hosted** | Your server’s SQLite database | Custom username + PIN | Supported | Supported |
 
+> **Why Backups Matter**: Browser `IndexedDB` on a pure-local Web App can still be evicted under severe low-storage conditions, accidental cache clears, or iOS Safari’s 7-day un-installed site purge (even though Easy Accounting automatically requests `navigator.storage.persist()`). Enabling Google Drive, Docker self-hosting, or periodic JSON backups keeps your records completely safe — see [FAQ & Troubleshooting](/en/docs/faq-troubleshooting/).
+
 > **Single Active Sync Channel**: Only one cloud sync channel (Google Drive or Self-Host) runs at a time. Signing into a self-hosted server automatically signs out of Google Drive sync so histories never cross-pollinate.
 
 ---

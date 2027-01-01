@@ -27,6 +27,8 @@ keywords: [快速開始, 安裝, PWA, Android, Google Play, Widget, 載具, 離�
 
 將網頁版安裝為 PWA 後，您將獲得近似原生 App 的獨立視窗、全離線開啟體驗與更穩定的本機資料保留：
 
+> **防資料清除小提醒**：網頁版使用瀏覽器 `IndexedDB` 儲存資料；當手機空間接近全滿時，多數瀏覽器可能自動清除未安裝或非持久化的網站資料（iOS Safari 對超過 7 天未開的未安裝網頁亦同）。建議**將網頁版加入主畫面／安裝為 PWA**，並搭配 Google Drive／自架同步或定期 JSON 備份；詳見 [常見問題與故障排除](/docs/faq-troubleshooting/)。
+
 ### iOS（Safari）
 1. 使用 Safari 開啟 `https://jijun.the-walking-fish.com`。
 2. 點選底部工具列的 **「分享」** 圖示。

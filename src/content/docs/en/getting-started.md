@@ -27,6 +27,8 @@ keywords: [getting started, install, PWA, Android, Google Play, widget, barcode,
 
 Installing Easy Accounting as a Progressive Web App gives you a standalone app window, instant offline cold-start, and more durable local browser storage:
 
+> **Storage Eviction Tip**: The Web App stores records in browser `IndexedDB`. When device storage is nearly full, browsers may automatically evict non-persistent site data (and iOS Safari may purge un-installed sites unused for ~7 days). **Installing as a PWA** alongside Google Drive, self-hosted sync, or periodic JSON backups protects your ledger; see [FAQ & Troubleshooting](/en/docs/faq-troubleshooting/) for details.
+
 ### iOS (Safari)
 1. Open `https://jijun.the-walking-fish.com` in Safari.
 2. Tap the **Share** button in the bottom toolbar.

@@ -375,7 +375,12 @@ export const en: SiteDictionary = {
       {
         question: 'Where is my data stored? What happens if I switch phones?',
         answer:
-          'By default, all records stay strictly inside your device’s local IndexedDB database. To safeguard against losing your phone or clearing browser data, enable optional Google Drive backup (stored in your private hidden appDataFolder), connect to your own Docker sync server, or export a standard JSON backup anytime.',
+          'By default, the Web App keeps records strictly inside your browser’s local IndexedDB, while the native Android app (since v2.1.9.7) uses native SQLite storage — the developer cannot access your data. To safeguard against losing your phone or clearing browser data, enable optional Google Drive backup (stored in your private hidden appDataFolder), connect to your own Docker sync server, or export a standard JSON backup anytime.',
+      },
+      {
+        question: 'Can Web App (IndexedDB) data disappear when my phone is nearly full? How do I prevent it?',
+        answer:
+          'Yes, there is a small risk on browsers. The Web App stores records in IndexedDB; when device storage is nearly full, most browsers (Chrome, Edge, Brave, Safari) automatically evict non-persistent website storage—including IndexedDB—to free space. In addition, iOS Safari may purge script-writable data for un-installed websites unused for ~7 days. Easy Accounting automatically calls navigator.storage.persist() on startup to request persistent storage, and the native Android app switched to SQLite to avoid WebView cache eviction. For complete peace of mind: 1) Install the Web App to your home screen as a PWA (significantly improves durability on iOS and Android); 2) Keep some free space available on your device; 3) Turn on Google Drive or Docker self-hosted auto-backup/sync, or export periodic JSON snapshots; 4) Avoid daily logging in Incognito/Private mode. Android users can also choose the Google Play native app for SQLite durability.',
       },
       {
         question: 'Will automatic credit card repayments double-count my monthly expenses?',
@@ -445,7 +450,7 @@ export const en: SiteDictionary = {
         id: 'play-store-launch',
         status: 'now',
         phaseLabel: 'NOW · ACTIVE FOCUS',
-        timeframe: '2026 Q4 – In Progress',
+        timeframe: '2027 Q1 – In Progress',
         title: 'Official Google Play Android Store Release',
         summary:
           'Completed native SQLite persistent storage and all 5 Android home-screen widgets (including the new calculator quick-entry widget, e-invoice carrier barcode, daily balance & budget, quick shortcuts, and theme-synced calendar cash flow); finalizing Google Play Data Safety and ad-privacy compliance review.',

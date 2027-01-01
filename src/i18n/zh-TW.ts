@@ -374,7 +374,12 @@ export const zhTW: SiteDictionary = {
       {
         question: '我的帳本資料放在哪裡？換手機或清除瀏覽器資料會不見嗎？',
         answer:
-          '預設狀態下，所有資料都只存在你裝置本機的 IndexedDB 資料庫中，開發者無法存取。為了防止換機、遺失手機或誤清瀏覽器快取導致資料遺失，建議在「設定 → 雲端備份與同步」開啟個人 Google Drive 自動備份（存放於你個人雲端專屬隱藏資料夾），或連線到你自架的 Docker 同步伺服器，也可以隨時一鍵匯出 JSON 備份檔案自行保存。',
+          '預設狀態下，網頁版資料存在你裝置瀏覽器的 IndexedDB，Android 原生版（v2.1.9.7 起）則改採原生 SQLite 資料庫保存，開發者無法存取。為了防止換機、遺失手機或誤清快取導致資料遺失，建議在「設定 → 雲端備份與同步」開啟個人 Google Drive 自動備份（存放於專屬隱藏資料夾），或連線到你自架的 Docker 同步伺服器，也可以隨時一鍵匯出 JSON 備份檔案自行保存。',
+      },
+      {
+        question: '為什麼手機空間接近全滿時，網頁版的記帳資料有可能不見？要怎麼解決與預防？',
+        answer:
+          '網頁版（PWA）將帳本儲存在瀏覽器的 IndexedDB 中；當手機或電腦的儲存空間接近全滿時，多數瀏覽器（如 Chrome、Edge、Safari 等）為了釋放空間，可能會自動清除未標記為「持久化」的網站資料（包含 IndexedDB），而 iOS Safari 對未加入主畫面且超過 7 天未開啟的網站也有自動清理機制的限制。輕鬆記帳已在啟動時自動呼叫 navigator.storage.persist() 向瀏覽器申請持久化保護，並於 Android 原生版改用 SQLite 避免快取被清。為求萬無一失，建議採取四個做法：1) 將網頁版「加入主畫面／安裝為 PWA」（iOS 與 Android 皆能大幅降低被清除機率）；2) 手機保留適度剩餘空間，避免長期接近全滿；3) 開啟 Google Drive 或 Docker 自架自動備份與同步，或定期匯出 JSON 備份檔；4) 避免在無痕／私密瀏覽模式日常記帳。Android 用戶亦推薦直接使用 Google Play 原生版獲得更穩定的原生 SQLite 儲存。',
       },
       {
         question: '信用卡自動扣繳會不會把我的生活支出重複計算兩次？',
@@ -444,7 +449,7 @@ export const zhTW: SiteDictionary = {
         id: 'play-store-launch',
         status: 'now',
         phaseLabel: 'NOW · 近期重點',
-        timeframe: '2026 Q4 – 進行中',
+        timeframe: '2027 Q1 – 進行中',
         title: 'Google Play 商店 Android 原生正式上架',
         summary:
           '已完成原生 SQLite 持久化儲存與 5 款 Android 桌面 Widget（新增計算機直接記帳小工具，並支援發票載具條碼、預算進度、快速分類、月曆金流動態主題同步），正進行 Google Play Data Safety 與廣告隱私選項合規送審。',

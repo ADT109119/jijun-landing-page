@@ -18,6 +18,8 @@ keywords: [備份, 同步, Google Drive, JSON, CSV, 共用帳本, 家庭帳本, 
 | **Google Drive** | 您的個人 Google 雲端硬碟 | Google 帳號 | 支援 | 支援 |
 | **Docker 純自架** | 您的伺服器 SQLite DB | 自訂帳號 + PIN | 支援 | 支援 |
 
+> **為什麼建議開啟備份？** 純本機網頁版依賴瀏覽器 `IndexedDB`，在手機儲存空間接近全滿、誤清快取或 iOS Safari 長期未開啟未安裝網站時，仍有機率遭瀏覽器自動清除（儘管系統已自動申請 `navigator.storage.persist()`）。開啟 Google Drive／Docker 自架同步或定期匯出 JSON 備份，即可確保帳本永不遺失；更多細節請參考 [常見問題與故障排除](/docs/faq-troubleshooting/)。
+
 > **通道互斥原則**：同一時間只會啟用一條雲端同步通道（Google Drive 或自架同步）。登入自架帳號時會自動登出 Google 同步，避免兩邊資料交錯。
 
 ---
