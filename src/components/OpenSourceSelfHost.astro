@@ -2,6 +2,7 @@
 import { siteConfig, getLocalizedDocPath, type Locale } from '../config/site';
 import { getDictionary } from '../i18n';
 import { getRepoStats } from '../lib/github';
+import DockerConfigurator from './DockerConfigurator.astro';
 
 interface Props {
   locale: Locale;
@@ -10,24 +11,8 @@ interface Props {
 const { locale } = Astro.props;
 const dict = getDictionary(locale);
 const section = dict.selfHost;
-const cfg = section.configurator;
 const selfHostDocHref = getLocalizedDocPath(locale, 'self-hosting');
 const repoStats = await getRepoStats();
-
-const initialDockerCompose = `services:
-  easy-accounting:
-    image: ${siteConfig.dockerImage}
-    container_name: easy-accounting
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    environment:
-      - SELF_HOST_ADMIN_TOKEN=your_secure_admin_token_here_at_least_16_chars
-      - DISABLE_GOOGLE_OAUTH=1
-      - NO_INDEX=1
-      - TRUST_PROXY=0
-    volumes:
-      - ./data:/app/data`;
 ---
 
 <section id="self-host" class="py-20 sm:py-28 bg-wabi-sage-soft/70 border-b border-wabi-border">
@@ -63,328 +48,40 @@ const initialDockerCompose = `services:
     </div>
 
     <!-- Interactive Docker Deployment Configurator (Light Card + Dark Code Output Window) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <!-- Left: Light Wabi-sabi Parameter Configurator -->
-      <div class="lg:col-span-6 rounded-3xl border border-wabi-border bg-white p-6 sm:p-7 shadow-wabi-sm flex flex-col justify-between gap-5 reveal">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-wabi-border pb-4">
-          <h3 class="font-serif text-lg sm:text-xl font-bold text-wabi-primary">
-            {cfg.title}
-          </h3>
-          <div class="inline-flex rounded-full border border-wabi-border bg-wabi-bg p-1" role="tablist" aria-label="Deployment Mode">
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-deploy-mode="compose"
-              class="deploy-mode-btn rounded-full bg-wabi-primary px-3 py-1 text-xs font-semibold text-white transition-all cursor-pointer"
-            >
-              {cfg.modeCompose}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-deploy-mode="cli"
-              class="deploy-mode-btn rounded-full px-3 py-1 text-xs font-semibold text-wabi-text-secondary hover:text-wabi-primary transition-all cursor-pointer"
-            >
-              {cfg.modeCli}
-            </button>
-          </div>
-        </div>
+    <DockerConfigurator locale={locale} layout="split" uid="home">
+      <div slot="actions" class="flex flex-wrap gap-2.5">
+        <a
+          href={siteConfig.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full border border-wabi-border bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-wabi-primary shadow-wabi-sm hover:border-wabi-primary/40 hover:-translate-y-0.5 transition-all"
+        >
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>{section.githubButton}</span>
+          <span class="inline-flex items-center gap-0.5 rounded-full bg-wabi-sand-soft px-2 py-0.5 text-[11px] font-mono text-wabi-accent-deep">
+            ★ <span data-github-stars>{repoStats.stars}</span>
+          </span>
+        </a>
 
-        <!-- 4 Environment Switches -->
-        <div class="space-y-3">
-          <label class="flex items-center justify-between gap-4 rounded-2xl border border-wabi-border/80 bg-wabi-paper px-4 py-3 cursor-pointer hover:border-wabi-sage-accent/45 transition-colors">
-            <div class="min-w-0">
-              <span class="block text-xs sm:text-sm font-semibold text-wabi-primary">{cfg.optDisableGoogleTitle}</span>
-              <span class="block text-[11px] text-wabi-text-secondary mt-0.5">{cfg.optDisableGoogleSub}</span>
-            </div>
-            <input id="opt-disable-google" type="checkbox" class="sr-only" checked />
-            <span class="docker-toggle-track" aria-hidden="true"></span>
-          </label>
+        <a
+          href={siteConfig.links.dockerHub}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full border border-wabi-border bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-wabi-primary shadow-wabi-sm hover:border-wabi-primary/40 hover:-translate-y-0.5 transition-all"
+        >
+          <span>{section.dockerHubButton}</span>
+        </a>
 
-          <label class="flex items-center justify-between gap-4 rounded-2xl border border-wabi-border/80 bg-wabi-paper px-4 py-3 cursor-pointer hover:border-wabi-sage-accent/45 transition-colors">
-            <div class="min-w-0">
-              <span class="block text-xs sm:text-sm font-semibold text-wabi-primary">{cfg.optNoIndexTitle}</span>
-              <span class="block text-[11px] text-wabi-text-secondary mt-0.5">{cfg.optNoIndexSub}</span>
-            </div>
-            <input id="opt-no-index" type="checkbox" class="sr-only" checked />
-            <span class="docker-toggle-track" aria-hidden="true"></span>
-          </label>
-
-          <label class="flex items-center justify-between gap-4 rounded-2xl border border-wabi-border/80 bg-wabi-paper px-4 py-3 cursor-pointer hover:border-wabi-sage-accent/45 transition-colors">
-            <div class="min-w-0">
-              <span class="block text-xs sm:text-sm font-semibold text-wabi-primary">{cfg.optTrustProxyTitle}</span>
-              <span class="block text-[11px] text-wabi-text-secondary mt-0.5">{cfg.optTrustProxySub}</span>
-            </div>
-            <input id="opt-trust-proxy" type="checkbox" class="sr-only" />
-            <span class="docker-toggle-track" aria-hidden="true"></span>
-          </label>
-
-          <label class="flex items-center justify-between gap-4 rounded-2xl border border-wabi-border/80 bg-wabi-paper px-4 py-3 cursor-pointer hover:border-wabi-sage-accent/45 transition-colors">
-            <div class="min-w-0">
-              <span class="block text-xs sm:text-sm font-semibold text-wabi-primary">{cfg.optAccessCodeTitle}</span>
-              <span class="block text-[11px] text-wabi-text-secondary mt-0.5">{cfg.optAccessCodeSub}</span>
-            </div>
-            <input id="opt-access-code" type="checkbox" class="sr-only" />
-            <span class="docker-toggle-track" aria-hidden="true"></span>
-          </label>
-        </div>
-
-        <!-- Token, Port, Optional Access Code & 32-byte Generator -->
-        <div class="space-y-3 pt-1">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-9">
-              <label for="opt-token" class="block text-[11px] font-semibold text-wabi-text-secondary mb-1">
-                {cfg.tokenLabel}
-              </label>
-              <input
-                id="opt-token"
-                type="text"
-                value="your_secure_admin_token_here_at_least_16_chars"
-                class="w-full rounded-xl border border-wabi-border bg-wabi-bg px-3 py-2 text-xs font-mono text-wabi-primary focus:border-wabi-primary focus:bg-white transition-colors"
-              />
-            </div>
-            <div class="sm:col-span-3">
-              <label for="opt-port" class="block text-[11px] font-semibold text-wabi-text-secondary mb-1">
-                {cfg.portLabel}
-              </label>
-              <input
-                id="opt-port"
-                type="text"
-                value="8080"
-                class="w-full rounded-xl border border-wabi-border bg-wabi-bg px-3 py-2 text-xs font-mono text-wabi-primary focus:border-wabi-primary focus:bg-white transition-colors"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-end gap-3">
-            <div class="flex-1">
-              <label for="opt-access-value" class="block text-[11px] font-semibold text-wabi-text-secondary mb-1">
-                {cfg.accessCodeLabel}
-              </label>
-              <input
-                id="opt-access-value"
-                type="text"
-                value="family-only-2026"
-                disabled
-                class="w-full rounded-xl border border-wabi-border bg-wabi-bg px-3 py-2 text-xs font-mono text-wabi-primary disabled:opacity-50 transition-colors"
-              />
-            </div>
-            <button
-              type="button"
-              id="gen-token-btn"
-              data-generated-notice={cfg.generatedNotice}
-              class="inline-flex items-center justify-center gap-1.5 rounded-full bg-wabi-accent px-4 py-2 text-xs font-bold text-wabi-primary shadow-wabi-sm hover:bg-wabi-accent/85 transition-colors shrink-0 cursor-pointer"
-            >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
-              </svg>
-              <span>{cfg.generateTokenBtn}</span>
-            </button>
-          </div>
-          <p id="token-status-msg" class="hidden text-[11px] font-medium text-wabi-sage-accent" role="status"></p>
-        </div>
+        <a
+          href={selfHostDocHref}
+          class="inline-flex items-center gap-1.5 rounded-full border border-wabi-border bg-white/80 px-4 py-2.5 text-xs sm:text-sm font-medium text-wabi-text-secondary hover:text-wabi-primary hover:bg-white transition-all"
+        >
+          <span>{section.guideButton}</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
-
-      <!-- Right: Dark Ink Code Output Window + External Links -->
-      <div class="lg:col-span-6 flex flex-col justify-between gap-4 reveal reveal-delay">
-        <div class="flex-1 flex flex-col rounded-3xl border border-wabi-primary/20 bg-[#1B2A2B] text-slate-100 shadow-wabi-md overflow-hidden">
-          <div class="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 bg-black/15">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="h-2.5 w-2.5 rounded-full bg-[#D37F6D]"></span>
-              <span class="h-2.5 w-2.5 rounded-full bg-[#D9B76E]"></span>
-              <span class="h-2.5 w-2.5 rounded-full bg-[#82AD89]"></span>
-              <span class="ml-2 text-[11px] font-mono text-slate-300 truncate">{section.codeBadge}</span>
-            </div>
-            <button
-              type="button"
-              id="copy-docker-btn"
-              data-copy-label={section.copyButton}
-              data-copied-label={section.copiedButton}
-              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition-colors shrink-0 cursor-pointer"
-            >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <span id="copy-docker-text">{section.copyButton}</span>
-            </button>
-          </div>
-
-          <pre class="flex-1 overflow-x-auto p-5 text-xs sm:text-[13px] leading-relaxed font-mono text-[#D2E2D8]"><code id="docker-compose-code" data-image={siteConfig.dockerImage}>{initialDockerCompose}</code></pre>
-
-          <div class="border-t border-white/10 px-5 py-3 text-xs text-slate-300/90 bg-black/15">
-            {section.codeSubtitle}
-          </div>
-        </div>
-
-        <!-- Developer Action Links -->
-        <div class="flex flex-wrap gap-2.5">
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-full border border-wabi-border bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-wabi-primary shadow-wabi-sm hover:border-wabi-primary/40 hover:-translate-y-0.5 transition-all"
-          >
-            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-            </svg>
-            <span>{section.githubButton}</span>
-            <span class="inline-flex items-center gap-0.5 rounded-full bg-wabi-sand-soft px-2 py-0.5 text-[11px] font-mono text-wabi-accent-deep">
-              ★ <span data-github-stars>{repoStats.stars}</span>
-            </span>
-          </a>
-
-          <a
-            href={siteConfig.links.dockerHub}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-full border border-wabi-border bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-wabi-primary shadow-wabi-sm hover:border-wabi-primary/40 hover:-translate-y-0.5 transition-all"
-          >
-            <span>{section.dockerHubButton}</span>
-          </a>
-
-          <a
-            href={selfHostDocHref}
-            class="inline-flex items-center gap-1.5 rounded-full border border-wabi-border bg-white/80 px-4 py-2.5 text-xs sm:text-sm font-medium text-wabi-text-secondary hover:text-wabi-primary hover:bg-white transition-all"
-          >
-            <span>{section.guideButton}</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
+    </DockerConfigurator>
   </div>
 </section>
-
-<script is:inline>
-  (function () {
-    var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-deploy-mode]'));
-    var disableGoogle = document.getElementById('opt-disable-google');
-    var noIndex = document.getElementById('opt-no-index');
-    var trustProxy = document.getElementById('opt-trust-proxy');
-    var accessCodeToggle = document.getElementById('opt-access-code');
-    var tokenInput = document.getElementById('opt-token');
-    var portInput = document.getElementById('opt-port');
-    var accessValue = document.getElementById('opt-access-value');
-    var genBtn = document.getElementById('gen-token-btn');
-    var tokenMsg = document.getElementById('token-status-msg');
-    var codeEl = document.getElementById('docker-compose-code');
-    var copyBtn = document.getElementById('copy-docker-btn');
-    var copyText = document.getElementById('copy-docker-text');
-
-    if (!codeEl) return;
-    var imageName = codeEl.getAttribute('data-image') || 'adt109119/jijun:latest';
-    var deployMode = 'compose';
-
-    var renderSnippet = function () {
-      var port = (portInput && portInput.value ? portInput.value.replace(/[^0-9]/g, '') : '') || '8080';
-      var token = (tokenInput && tokenInput.value ? tokenInput.value.trim() : '') || 'your_secure_admin_token_here_at_least_16_chars';
-      var useDisableGoogle = !!(disableGoogle && disableGoogle.checked);
-      var useNoIndex = !!(noIndex && noIndex.checked);
-      var useTrustProxy = !!(trustProxy && trustProxy.checked);
-      var useAccessCode = !!(accessCodeToggle && accessCodeToggle.checked);
-      var accessPass = (accessValue && accessValue.value ? accessValue.value.trim() : '') || 'family-only-2026';
-
-      if (accessValue) accessValue.disabled = !useAccessCode;
-
-      var envs = [
-        'SELF_HOST_ADMIN_TOKEN=' + token,
-        'DISABLE_GOOGLE_OAUTH=' + (useDisableGoogle ? '1' : '0'),
-        'NO_INDEX=' + (useNoIndex ? '1' : '0'),
-        'TRUST_PROXY=' + (useTrustProxy ? '1' : '0'),
-      ];
-      if (useAccessCode) {
-        envs.push('ACCESS_CODE=' + accessPass);
-      }
-
-      if (deployMode === 'cli') {
-        var envFlags = envs.map(function (e) { return '  -e "' + e + '" \\'; }).join('\n');
-        codeEl.textContent =
-          'docker run -d \\\n' +
-          '  --name easy-accounting \\\n' +
-          '  -p ' + port + ':8080 \\\n' +
-          '  -v $(pwd)/data:/app/data \\\n' +
-          envFlags + '\n' +
-          '  --restart unless-stopped \\\n' +
-          '  ' + imageName;
-      } else {
-        var envYaml = envs.map(function (e) { return '      - ' + e; }).join('\n');
-        codeEl.textContent =
-          'services:\n' +
-          '  easy-accounting:\n' +
-          '    image: ' + imageName + '\n' +
-          '    container_name: easy-accounting\n' +
-          '    restart: unless-stopped\n' +
-          '    ports:\n' +
-          '      - "' + port + ':8080"\n' +
-          '    environment:\n' +
-          envYaml + '\n' +
-          '    volumes:\n' +
-          '      - ./data:/app/data';
-      }
-    };
-
-    modeBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        deployMode = btn.getAttribute('data-deploy-mode') || 'compose';
-        modeBtns.forEach(function (b) {
-          var active = b === btn;
-          b.setAttribute('aria-selected', String(active));
-          b.classList.toggle('bg-wabi-primary', active);
-          b.classList.toggle('text-white', active);
-          b.classList.toggle('hover:text-white', active);
-          b.classList.toggle('text-wabi-text-secondary', !active);
-          b.classList.toggle('hover:text-wabi-primary', !active);
-        });
-        renderSnippet();
-      });
-    });
-
-    [disableGoogle, noIndex, trustProxy, accessCodeToggle].forEach(function (el) {
-      if (el) el.addEventListener('change', renderSnippet);
-    });
-    [tokenInput, portInput, accessValue].forEach(function (el) {
-      if (el) el.addEventListener('input', renderSnippet);
-    });
-
-    if (genBtn && tokenInput) {
-      genBtn.addEventListener('click', function () {
-        var bytes = new Uint8Array(32);
-        if (window.crypto && window.crypto.getRandomValues) {
-          window.crypto.getRandomValues(bytes);
-        } else {
-          for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-        }
-        var hex = Array.prototype.map
-          .call(bytes, function (b) { return b.toString(16).padStart(2, '0'); })
-          .join('');
-        tokenInput.value = hex;
-        renderSnippet();
-        if (tokenMsg) {
-          tokenMsg.textContent = genBtn.getAttribute('data-generated-notice') || '';
-          tokenMsg.classList.remove('hidden');
-        }
-      });
-    }
-
-    if (copyBtn && copyText) {
-      copyBtn.addEventListener('click', function () {
-        var text = codeEl.textContent || '';
-        var copyLabel = copyBtn.getAttribute('data-copy-label') || 'Copy';
-        var copiedLabel = copyBtn.getAttribute('data-copied-label') || 'Copied';
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            copyText.textContent = copiedLabel;
-            window.setTimeout(function () {
-              copyText.textContent = copyLabel;
-            }, 1800);
-          }).catch(function () {});
-        }
-      });
-    }
-
-    renderSnippet();
-  })();
-</script>

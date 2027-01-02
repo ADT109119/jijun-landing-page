@@ -27,7 +27,7 @@ The `server/` directory provides a lightweight **Node.js (≥ 22.13.0)** sync se
 
 ## Quick Start with Docker Compose (Recommended)
 
-Create `docker-compose.yml` (or generate one with a crypto-random 32-byte token using the configurator on the homepage):
+Create `docker-compose.yml` (or use the interactive [Deployment Configurator](#docker-configurator) at the top of this page to toggle options and generate a crypto-random 32-byte token):
 
 ```yaml
 services:

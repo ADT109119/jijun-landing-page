@@ -27,7 +27,7 @@ keywords: [Docker, Docker Compose, 自架, Self-Host, SQLite, WAL, Nginx, Caddy,
 
 ## 快速開始：Docker Compose（推薦）
 
-建立 `docker-compose.yml`（亦可直接使用首頁的互動式配置產生器一鍵產生隨機 32-byte Token）：
+建立 `docker-compose.yml`（亦可直接使用本頁上方的 [自架部署參數設定器](#docker-configurator) 勾選參數並一鍵產生隨機 32-byte Token）：
 
 ```yaml
 services:

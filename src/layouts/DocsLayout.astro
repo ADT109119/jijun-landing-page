@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import DockerConfigurator from '../components/DockerConfigurator.astro';
 import { siteConfig, getLocalizedPath, getLocalizedDocPath, type Locale } from '../config/site';
 import {
   buildSearchIndex,
@@ -27,7 +28,19 @@ const groupedDocs = await getGroupedDocs(locale);
 const { prev, next } = getPrevNextDocs(allDocs, entry.data.docSlug);
 const searchIndex = buildSearchIndex(allDocs, locale);
 
-const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showDockerConfigurator = entry.data.docSlug === 'self-hosting';
+const tocItems = [
+  ...(showDockerConfigurator
+    ? [
+        {
+          depth: 2,
+          slug: 'docker-configurator',
+          text: isZh ? '自架部署參數設定器' : 'Deployment Configurator',
+        },
+      ]
+    : []),
+  ...headings.filter((h) => h.depth === 2 || h.depth === 3),
+];
 const categoryLabel = getCategoryLabel(entry.data.category, locale);
 
 const homeHref = getLocalizedPath(locale, '');
@@ -323,6 +336,23 @@ const ui = isZh
                 </div>
               )}
             </header>
+
+            {showDockerConfigurator && (
+              <section id="docker-configurator" class="mb-9 pb-9 border-b border-wabi-border scroll-mt-28 space-y-4">
+                <div class="space-y-1">
+                  <p class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-wabi-sage-accent">
+                    <span class="h-1.5 w-1.5 rounded-full bg-wabi-income"></span>
+                    <span>{isZh ? '互動式工具' : 'INTERACTIVE TOOL'}</span>
+                  </p>
+                  <p class="text-xs sm:text-sm text-wabi-text-secondary">
+                    {isZh
+                      ? '勾選下方環境變數與對外埠號，即時產生可直接貼上部署的 Docker Compose 或 Docker CLI 指令，並可一鍵於本機產生 32-byte 隨機金鑰。'
+                      : 'Toggle environment variables and host port below to generate ready-to-run Docker Compose or CLI commands, complete with local 32-byte token generation.'}
+                  </p>
+                </div>
+                <DockerConfigurator locale={locale} layout="stacked" uid="docs" reveal={false} />
+              </section>
+            )}
 
             <!-- Rendered Markdown Prose -->
             <div
